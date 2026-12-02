@@ -1,0 +1,594 @@
+[2026-11-27 00:53:25] INFO    [visionboard] [INFERENCE START] Model: 'roadsigns-best' (Road signs · Best) | Image: 384x256 px | Device: cpu | Conf threshold: 0.25 | IoU: 0.45 | OCR: False
+[2026-11-27 00:53:25] INFO    [visionboard] [MODEL CLASSES] Checkpoint 'roadsigns-best' was trained on 4 classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight']
+[2026-11-27 00:53:25] INFO    [visionboard] [MODEL LOADING] Loading checkpoint 'roadsigns-best' from 'C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt'...
+[2026-11-27 00:53:29] INFO    [visionboard] [MODEL LOAD SUCCESS] Model 'roadsigns-best' loaded in 3399.78 ms (Classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight'])
+[2026-11-27 00:53:29] INFO    [visionboard] [YOLO INFERENCE] Running model.predict() [model=roadsigns-best, device=cpu, imgsz=640, conf=0.25, iou=0.45]
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO TIMING] Preprocess: 9.86 ms | Inference: 114.46 ms | Postprocess: 12.04 ms
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO RAW PREDICTIONS] YOLO detected 1 candidate box(es)
+[2026-11-27 00:53:32] INFO    [visionboard]   -> Candidate #1: class='speedlimit' (id=1) | Conf: 98.64% | Box: [129.4, 49.6, 254.7, 175.6] => ACCEPTED
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE RESULT] 1 detection(s) passed threshold >= 0.25
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE START] Model: 'roadsigns-best' (Road signs · Best) | Image: 384x256 px | Device: cpu | Conf threshold: 0.25 | IoU: 0.45 | OCR: False
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CLASSES] Checkpoint 'roadsigns-best' was trained on 4 classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight']
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CACHE HIT] Model 'roadsigns-best' is already resident in memory
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO INFERENCE] Running model.predict() [model=roadsigns-best, device=cpu, imgsz=640, conf=0.25, iou=0.45]
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO TIMING] Preprocess: 1.80 ms | Inference: 25.34 ms | Postprocess: 0.45 ms
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO RAW PREDICTIONS] YOLO detected 1 candidate box(es)
+[2026-11-27 00:53:32] INFO    [visionboard]   -> Candidate #1: class='stop' (id=2) | Conf: 96.86% | Box: [131.6, 51.6, 253.7, 174.4] => ACCEPTED
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE RESULT] 1 detection(s) passed threshold >= 0.25
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE START] Model: 'roadsigns-best' (Road signs · Best) | Image: 384x256 px | Device: cpu | Conf threshold: 0.25 | IoU: 0.45 | OCR: False
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CLASSES] Checkpoint 'roadsigns-best' was trained on 4 classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight']
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CACHE HIT] Model 'roadsigns-best' is already resident in memory
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO INFERENCE] Running model.predict() [model=roadsigns-best, device=cpu, imgsz=640, conf=0.25, iou=0.45]
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO TIMING] Preprocess: 1.22 ms | Inference: 22.91 ms | Postprocess: 0.53 ms
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO RAW PREDICTIONS] YOLO detected 1 candidate box(es)
+[2026-11-27 00:53:32] INFO    [visionboard]   -> Candidate #1: class='crosswalk' (id=0) | Conf: 98.49% | Box: [132.3, 52.3, 250.7, 173.4] => ACCEPTED
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE RESULT] 1 detection(s) passed threshold >= 0.25
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE START] Model: 'roadsigns-best' (Road signs · Best) | Image: 384x256 px | Device: cpu | Conf threshold: 0.25 | IoU: 0.45 | OCR: False
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CLASSES] Checkpoint 'roadsigns-best' was trained on 4 classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight']
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CACHE HIT] Model 'roadsigns-best' is already resident in memory
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO INFERENCE] Running model.predict() [model=roadsigns-best, device=cpu, imgsz=640, conf=0.25, iou=0.45]
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO TIMING] Preprocess: 0.94 ms | Inference: 19.43 ms | Postprocess: 0.43 ms
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO RAW PREDICTIONS] YOLO detected 1 candidate box(es)
+[2026-11-27 00:53:32] INFO    [visionboard]   -> Candidate #1: class='trafficlight' (id=3) | Conf: 95.41% | Box: [165.3, 50.8, 218.8, 176.1] => ACCEPTED
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE RESULT] 1 detection(s) passed threshold >= 0.25
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE START] Model: 'roadsigns-best' (Road signs · Best) | Image: 384x256 px | Device: cpu | Conf threshold: 0.25 | IoU: 0.45 | OCR: False
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CLASSES] Checkpoint 'roadsigns-best' was trained on 4 classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight']
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CACHE HIT] Model 'roadsigns-best' is already resident in memory
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO INFERENCE] Running model.predict() [model=roadsigns-best, device=cpu, imgsz=640, conf=0.25, iou=0.45]
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO TIMING] Preprocess: 1.28 ms | Inference: 22.74 ms | Postprocess: 0.86 ms
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO RAW PREDICTIONS] YOLO detected 2 candidate box(es)
+[2026-11-27 00:53:32] INFO    [visionboard]   -> Candidate #1: class='speedlimit' (id=1) | Conf: 97.39% | Box: [217.5, 51.6, 343.9, 176.4] => ACCEPTED
+[2026-11-27 00:53:32] INFO    [visionboard]   -> Candidate #2: class='stop' (id=2) | Conf: 97.36% | Box: [37.5, 51.5, 160.0, 174.7] => ACCEPTED
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE RESULT] 2 detection(s) passed threshold >= 0.25
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE START] Model: 'roadsigns-best' (Road signs · Best) | Image: 384x256 px | Device: cpu | Conf threshold: 0.25 | IoU: 0.45 | OCR: False
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CLASSES] Checkpoint 'roadsigns-best' was trained on 4 classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight']
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CACHE HIT] Model 'roadsigns-best' is already resident in memory
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO INFERENCE] Running model.predict() [model=roadsigns-best, device=cpu, imgsz=640, conf=0.25, iou=0.45]
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO TIMING] Preprocess: 1.27 ms | Inference: 22.41 ms | Postprocess: 0.33 ms
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO RAW PREDICTIONS] YOLO detected 0 candidate box(es)
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE RESULT] 0 detection(s) passed threshold >= 0.25
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE NOTE] 0 detections passed threshold 0.25 (Model trained classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight'])
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE START] Model: 'roadsigns-best' (Road signs · Best) | Image: 384x256 px | Device: cpu | Conf threshold: 0.25 | IoU: 0.45 | OCR: False
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CLASSES] Checkpoint 'roadsigns-best' was trained on 4 classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight']
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CACHE HIT] Model 'roadsigns-best' is already resident in memory
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO INFERENCE] Running model.predict() [model=roadsigns-best, device=cpu, imgsz=640, conf=0.25, iou=0.45]
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO TIMING] Preprocess: 1.39 ms | Inference: 26.17 ms | Postprocess: 0.27 ms
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO RAW PREDICTIONS] YOLO detected 0 candidate box(es)
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE RESULT] 0 detection(s) passed threshold >= 0.25
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE NOTE] 0 detections passed threshold 0.25 (Model trained classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight'])
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE START] Model: 'roadsigns-best' (Road signs · Best) | Image: 384x256 px | Device: cpu | Conf threshold: 0.25 | IoU: 0.45 | OCR: False
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CLASSES] Checkpoint 'roadsigns-best' was trained on 4 classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight']
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CACHE HIT] Model 'roadsigns-best' is already resident in memory
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO INFERENCE] Running model.predict() [model=roadsigns-best, device=cpu, imgsz=640, conf=0.25, iou=0.45]
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO TIMING] Preprocess: 0.90 ms | Inference: 23.89 ms | Postprocess: 0.27 ms
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO RAW PREDICTIONS] YOLO detected 0 candidate box(es)
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE RESULT] 0 detection(s) passed threshold >= 0.25
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE NOTE] 0 detections passed threshold 0.25 (Model trained classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight'])
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE START] Model: 'roadsigns-best' (Road signs · Best) | Image: 384x256 px | Device: cpu | Conf threshold: 0.25 | IoU: 0.45 | OCR: False
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CLASSES] Checkpoint 'roadsigns-best' was trained on 4 classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight']
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CACHE HIT] Model 'roadsigns-best' is already resident in memory
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO INFERENCE] Running model.predict() [model=roadsigns-best, device=cpu, imgsz=640, conf=0.25, iou=0.45]
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO TIMING] Preprocess: 1.31 ms | Inference: 22.06 ms | Postprocess: 0.27 ms
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO RAW PREDICTIONS] YOLO detected 0 candidate box(es)
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE RESULT] 0 detection(s) passed threshold >= 0.25
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE NOTE] 0 detections passed threshold 0.25 (Model trained classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight'])
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE START] Model: 'roadsigns-best' (Road signs · Best) | Image: 384x256 px | Device: cpu | Conf threshold: 0.10 | IoU: 0.45 | OCR: False
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CLASSES] Checkpoint 'roadsigns-best' was trained on 4 classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight']
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CACHE HIT] Model 'roadsigns-best' is already resident in memory
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO INFERENCE] Running model.predict() [model=roadsigns-best, device=cpu, imgsz=640, conf=0.10, iou=0.45]
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO TIMING] Preprocess: 1.10 ms | Inference: 23.28 ms | Postprocess: 0.43 ms
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO RAW PREDICTIONS] YOLO detected 1 candidate box(es)
+[2026-11-27 00:53:32] INFO    [visionboard]   -> Candidate #1: class='stop' (id=2) | Conf: 96.86% | Box: [131.6, 51.6, 253.7, 174.4] => ACCEPTED
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE RESULT] 1 detection(s) passed threshold >= 0.10
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE START] Model: 'roadsigns-best' (Road signs · Best) | Image: 384x256 px | Device: cpu | Conf threshold: 1.00 | IoU: 0.45 | OCR: False
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CLASSES] Checkpoint 'roadsigns-best' was trained on 4 classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight']
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CACHE HIT] Model 'roadsigns-best' is already resident in memory
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO INFERENCE] Running model.predict() [model=roadsigns-best, device=cpu, imgsz=640, conf=1.00, iou=0.45]
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO TIMING] Preprocess: 1.05 ms | Inference: 24.88 ms | Postprocess: 0.29 ms
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO RAW PREDICTIONS] YOLO detected 0 candidate box(es)
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE RESULT] 0 detection(s) passed threshold >= 1.00
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE NOTE] 0 detections passed threshold 1.00 (Model trained classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight'])
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE START] Model: 'roadsigns-last' (Road signs · Last) | Image: 384x256 px | Device: cpu | Conf threshold: 0.10 | IoU: 0.45 | OCR: False
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CLASSES] Checkpoint 'roadsigns-last' was trained on 4 classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight']
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL LOADING] Loading checkpoint 'roadsigns-last' from 'C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt'...
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL LOAD SUCCESS] Model 'roadsigns-last' loaded in 23.11 ms (Classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight'])
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO INFERENCE] Running model.predict() [model=roadsigns-last, device=cpu, imgsz=640, conf=0.10, iou=0.45]
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO TIMING] Preprocess: 1.54 ms | Inference: 26.57 ms | Postprocess: 0.46 ms
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO RAW PREDICTIONS] YOLO detected 1 candidate box(es)
+[2026-11-27 00:53:32] INFO    [visionboard]   -> Candidate #1: class='stop' (id=2) | Conf: 98.49% | Box: [131.7, 52.2, 253.6, 175.4] => ACCEPTED
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE RESULT] 1 detection(s) passed threshold >= 0.10
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE START] Model: 'roadsigns-best' (Road signs · Best) | Image: 192x160 px | Device: cpu | Conf threshold: 0.90 | IoU: 0.50 | OCR: False
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CLASSES] Checkpoint 'roadsigns-best' was trained on 4 classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight']
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO INFERENCE] Running model.predict() [model=roadsigns-best, device=cpu, imgsz=640, conf=0.90, iou=0.50]
+[2026-11-27 00:53:32] ERROR   [visionboard] [YOLO PREDICTION ERROR] YOLO predict failed: private runtime detail
+Traceback (most recent call last):
+  File "C:\Local-Disk-D\Projects\VisionBoard\backend\app\ml.py", line 200, in infer
+    result = model.predict(source=image.convert("RGB"), conf=confidence, iou=iou, device=device,
+             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           imgsz=640, max_det=100, save=False, verbose=False)[0]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Local-Disk-D\Projects\VisionBoard\backend\tests\test_ml.py", line 61, in fail
+    raise RuntimeError("private runtime detail")
+RuntimeError: private runtime detail
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE START] Model: 'roadsigns-best' (Road signs · Best) | Image: 192x160 px | Device: cpu | Conf threshold: 0.50 | IoU: 0.45 | OCR: True
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CLASSES] Checkpoint 'roadsigns-best' was trained on 4 classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight']
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL LOADING] Loading checkpoint 'roadsigns-best' from 'C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt'...
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL LOAD SUCCESS] Model 'roadsigns-best' loaded in 17.65 ms (Classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight'])
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO INFERENCE] Running model.predict() [model=roadsigns-best, device=cpu, imgsz=640, conf=0.50, iou=0.45]
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO TIMING] Preprocess: 1.90 ms | Inference: 57.42 ms | Postprocess: 0.35 ms
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO RAW PREDICTIONS] YOLO detected 0 candidate box(es)
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE RESULT] 0 detection(s) passed threshold >= 0.50
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE NOTE] 0 detections passed threshold 0.50 (Model trained classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight'])
+[2026-11-27 00:53:32] INFO    [visionboard] [OCR START] Running Tesseract OCR on 0 detection(s)...
+[2026-11-27 00:53:32] INFO    [visionboard] [OCR RESULT] Status: unavailable | Words extracted: 0 | Text: ''
+[2026-11-27 00:53:32] WARNING [visionboard] [INFERENCE WARNING] English OCR is unavailable on this server.
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE START] Model: 'roadsigns-best' (Road signs · Best) | Image: 192x160 px | Device: cpu | Conf threshold: 0.50 | IoU: 0.45 | OCR: False
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CLASSES] Checkpoint 'roadsigns-best' was trained on 4 classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight']
+[2026-11-27 00:53:32] INFO    [visionboard] [MODEL CACHE HIT] Model 'roadsigns-best' is already resident in memory
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO INFERENCE] Running model.predict() [model=roadsigns-best, device=cpu, imgsz=640, conf=0.50, iou=0.45]
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO TIMING] Preprocess: 3.07 ms | Inference: 29.93 ms | Postprocess: 0.29 ms
+[2026-11-27 00:53:32] INFO    [visionboard] [YOLO RAW PREDICTIONS] YOLO detected 0 candidate box(es)
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE RESULT] 0 detection(s) passed threshold >= 0.50
+[2026-11-27 00:53:32] INFO    [visionboard] [INFERENCE NOTE] 0 detections passed threshold 0.50 (Model trained classes: ['crosswalk', 'speedlimit', 'stop', 'trafficlight'])
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:41] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:41] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:41] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] [API INFERENCE REQUEST] Run ID: 8a31087668354cf7ade9ce4faff07f1f | Model: 'another-verified-id' | Payload: 133 bytes (image/png) | Conf: 0.93 | IoU: 0.32 | OCR: True
+[2026-11-27 00:53:41] INFO    [visionboard] [IMAGE DECODE] Image decoded: 64x32 px (RGB)
+[2026-11-27 00:53:41] INFO    [visionboard] [API INFERENCE SUCCESS] Run ID: 8a31087668354cf7ade9ce4faff07f1f completed in 8.75 ms | Detections: 0
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:41] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:41] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:41] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] [API INFERENCE REQUEST] Run ID: 6c604393c3f74c2ebc151a6d1b886865 | Model: 'roadsigns-best' | Payload: 0 bytes (image/png) | Conf: 0.25 | IoU: 0.70 | OCR: False
+[2026-11-27 00:53:41] WARNING [visionboard] [API INFERENCE ERROR] Run ID: 6c604393c3f74c2ebc151a6d1b886865 failed with StudioError [invalid_image]: The image could not be decoded.
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:41] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:41] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:41] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] [API INFERENCE REQUEST] Run ID: 55e27b64dfb447edaa36b2c57cc53dc3 | Model: 'roadsigns-best' | Payload: 12 bytes (image/png) | Conf: 0.25 | IoU: 0.70 | OCR: False
+[2026-11-27 00:53:41] WARNING [visionboard] [API INFERENCE ERROR] Run ID: 55e27b64dfb447edaa36b2c57cc53dc3 failed with StudioError [invalid_image]: The image could not be decoded.
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:41] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:41] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:41] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] [API INFERENCE REQUEST] Run ID: 44394c05bbfa4d6f891761866cd142d7 | Model: 'roadsigns-best' | Payload: 133 bytes (image/jpeg) | Conf: 0.25 | IoU: 0.70 | OCR: False
+[2026-11-27 00:53:41] WARNING [visionboard] [API INFERENCE ERROR] Run ID: 44394c05bbfa4d6f891761866cd142d7 failed with StudioError [format_mismatch]: The image bytes do not match the declared format.
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:41] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:41] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:41] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] [API INFERENCE REQUEST] Run ID: ef864b7482ea41929501f3815511b3bc | Model: 'roadsigns-best' | Payload: 133 bytes (image/gif) | Conf: 0.25 | IoU: 0.70 | OCR: False
+[2026-11-27 00:53:41] WARNING [visionboard] [API INFERENCE ERROR] Run ID: ef864b7482ea41929501f3815511b3bc failed with StudioError [unsupported_format]: Choose a JPEG, PNG or WebP image.
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:41] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:41] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:41] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] [API INFERENCE REQUEST] Run ID: 076faa36b8f54b4e8e87eb1222b822dd | Model: 'roadsigns-best' | Payload: 24 bytes (image/png) | Conf: 0.25 | IoU: 0.70 | OCR: False
+[2026-11-27 00:53:41] WARNING [visionboard] [API INFERENCE ERROR] Run ID: 076faa36b8f54b4e8e87eb1222b822dd failed with StudioError [invalid_image]: The image could not be decoded.
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:41] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:41] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:41] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] [API INFERENCE REQUEST] Run ID: a0be9c5b804744afb46d2ebc1b77bbb8 | Model: 'roadsigns-best' | Payload: 72 bytes (image/png) | Conf: 0.25 | IoU: 0.70 | OCR: False
+[2026-11-27 00:53:41] WARNING [visionboard] [API INFERENCE ERROR] Run ID: a0be9c5b804744afb46d2ebc1b77bbb8 failed with StudioError [image_dimensions]: Image dimensions exceed the configured limit.
+[2026-11-27 00:53:41] INFO    [visionboard] [API INFERENCE REQUEST] Run ID: 14653397a8854dad9ab4686690416d1f | Model: 'roadsigns-best' | Payload: 130 bytes (image/png) | Conf: 0.25 | IoU: 0.70 | OCR: False
+[2026-11-27 00:53:41] WARNING [visionboard] [API INFERENCE ERROR] Run ID: 14653397a8854dad9ab4686690416d1f failed with StudioError [image_dimensions]: Image dimensions exceed the configured limit.
+[2026-11-27 00:53:41] INFO    [visionboard] [API INFERENCE REQUEST] Run ID: adef41d07a0e469785d42272d3d6908b | Model: 'roadsigns-best' | Payload: 1001 bytes (image/png) | Conf: 0.25 | IoU: 0.70 | OCR: False
+[2026-11-27 00:53:41] WARNING [visionboard] [API INFERENCE ERROR] Run ID: adef41d07a0e469785d42272d3d6908b failed with StudioError [image_too_large]: The image exceeds the upload size limit.
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:41] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:41] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:41] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] [API INFERENCE REQUEST] Run ID: 0277e0d9a0044aaf8baf959e1c3b46af | Model: 'roadsigns-best' | Payload: 697 bytes (image/jpeg) | Conf: 0.25 | IoU: 0.70 | OCR: False
+[2026-11-27 00:53:41] INFO    [visionboard] [IMAGE DECODE] Image decoded: 32x64 px (RGB)
+[2026-11-27 00:53:41] INFO    [visionboard] [API INFERENCE SUCCESS] Run ID: 0277e0d9a0044aaf8baf959e1c3b46af completed in 8.76 ms | Detections: 0
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:41] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:41] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:41] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:41] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:41] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:41] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:41] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:41] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:41] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:41] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:41] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:41] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:41] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:41] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:41] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:41] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:41] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:41] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:42] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:42] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:42] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] [API INFERENCE REQUEST] Run ID: d5b16a95a2ee42a1b6fd041898cb1d51 | Model: 'missing' | Payload: 133 bytes (image/png) | Conf: 0.25 | IoU: 0.70 | OCR: False
+[2026-11-27 00:53:42] INFO    [visionboard] [IMAGE DECODE] Image decoded: 64x32 px (RGB)
+[2026-11-27 00:53:42] WARNING [visionboard] [API INFERENCE ERROR] Run ID: d5b16a95a2ee42a1b6fd041898cb1d51 failed with StudioError [model_unknown]: Unknown checkpoint.
+[2026-11-27 00:53:42] INFO    [visionboard] [API INFERENCE REQUEST] Run ID: ea77508ee8a74ac3afd6fb0bb525a6aa | Model: 'roadsigns-best' | Payload: 133 bytes (image/png) | Conf: 0.25 | IoU: 0.70 | OCR: False
+[2026-11-27 00:53:42] INFO    [visionboard] [IMAGE DECODE] Image decoded: 64x32 px (RGB)
+[2026-11-27 00:53:42] ERROR   [visionboard] [API INFERENCE ERROR] Run ID: ea77508ee8a74ac3afd6fb0bb525a6aa failed (RuntimeError): secret-path-and-key
+Traceback (most recent call last):
+  File "C:\Local-Disk-D\Projects\VisionBoard\backend\app\inference.py", line 62, in run_inference
+    result = ml.infer(image=image, model_id=model_id, confidence=confidence, iou=iou, ocr=ocr)
+  File "C:\Local-Disk-D\Projects\VisionBoard\backend\tests\test_api.py", line 107, in broken
+    raise RuntimeError("secret-path-and-key")
+RuntimeError: secret-path-and-key
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:42] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:42] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:42] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] [API INFERENCE REQUEST] Run ID: f524ca35fe1e4856b064f3e03ab71363 | Model: 'roadsigns-best' | Payload: 133 bytes (image/png) | Conf: 0.25 | IoU: 0.70 | OCR: False
+[2026-11-27 00:53:42] INFO    [visionboard] [IMAGE DECODE] Image decoded: 64x32 px (RGB)
+[2026-11-27 00:53:42] INFO    [visionboard] [API INFERENCE SUCCESS] Run ID: f524ca35fe1e4856b064f3e03ab71363 completed in 6.53 ms | Detections: 0
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:42] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:42] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:42] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:42] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:42] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:42] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:42] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=1
+[2026-11-27 00:53:42] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:42] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:42] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:42] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:42] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] [API INFERENCE REQUEST] Run ID: 46bb1750ef7344f88e580b7ec49ec9f5 | Model: 'roadsigns-best' | Payload: 133 bytes (image/png) | Conf: 0.25 | IoU: 0.70 | OCR: False
+[2026-11-27 00:53:42] INFO    [visionboard] [IMAGE DECODE] Image decoded: 64x32 px (RGB)
+[2026-11-27 00:53:42] INFO    [visionboard] [API INFERENCE SUCCESS] Run ID: 46bb1750ef7344f88e580b7ec49ec9f5 completed in 8.65 ms | Detections: 0
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:42] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:42] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 2
+[2026-11-27 00:53:42] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] [API INFERENCE REQUEST] Run ID: 33428f5a892b4b6cbdb1fcb9ed833e13 | Model: 'roadsigns-best' | Payload: 91 bytes (image/png) | Conf: 0.25 | IoU: 0.70 | OCR: False
+[2026-11-27 00:53:42] INFO    [visionboard] [IMAGE DECODE] Image decoded: 12x34 px (RGB)
+[2026-11-27 00:53:42] INFO    [visionboard] [API INFERENCE REQUEST] Run ID: 3829f37c610b457f988645eebfe1dfbc | Model: 'roadsigns-best' | Payload: 202 bytes (image/png) | Conf: 0.25 | IoU: 0.70 | OCR: False
+[2026-11-27 00:53:42] INFO    [visionboard] [IMAGE DECODE] Image decoded: 56x78 px (RGB)
+[2026-11-27 00:53:42] INFO    [visionboard] [API INFERENCE SUCCESS] Run ID: 33428f5a892b4b6cbdb1fcb9ed833e13 completed in 11.78 ms | Detections: 0
+[2026-11-27 00:53:42] INFO    [visionboard] [API INFERENCE SUCCESS] Run ID: 3829f37c610b457f988645eebfe1dfbc completed in 16.54 ms | Detections: 0
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:42] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:42] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:42] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:42] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:42] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:42] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:42] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:42] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:42] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:42] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:42] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:42] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:42] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:42] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:42] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:42] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:42] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:42] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:42] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:42] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:42] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:43] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:43] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:43] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:43] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:43] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:43] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:43] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:43] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:43] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:43] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:43] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:43] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:43] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:43] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:43] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:43] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:43] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
+[2026-11-27 00:53:43] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:43] INFO    [visionboard] VisionBoard Engineering Studio API v2.0.0 Starting Up
+[2026-11-27 00:53:43] INFO    [visionboard] Configuration: Device=cpu | Retention=7 days | Writes/min=100
+[2026-11-27 00:53:43] INFO    [visionboard] Inference Enabled: True | Max Concurrency: 1
+[2026-11-27 00:53:43] INFO    [visionboard] [MODEL INVENTORY] Found 2 registered model checkpoint(s):
+[2026-11-27 00:53:43] INFO    [visionboard]   * [roadsigns-best] Road signs · Best (Version: 7d9c6f0d8dd7) -> READY (available for inference)
+[2026-11-27 00:53:43] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\best.pt
+[2026-11-27 00:53:43] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:43] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:43] INFO    [visionboard]   * [roadsigns-last] Road signs · Last (Version: 7647b85323ee) -> READY (available for inference)
+[2026-11-27 00:53:43] INFO    [visionboard]     Path: C:\Local-Disk-D\Projects\VisionBoard\models\roadsigns_yolov8\weights\last.pt
+[2026-11-27 00:53:43] INFO    [visionboard]     Architecture: YOLOv8n | Parameters: 3,011,628 | Size: 6236266 bytes | SHA256 Verified: True
+[2026-11-27 00:53:43] INFO    [visionboard]     Classes (4): crosswalk, speedlimit, stop, trafficlight
+[2026-11-27 00:53:43] INFO    [visionboard] [SYSTEM DIAGNOSTICS] Device=cpu | GPU Available=False | OCR Available=False (Engine=None, Languages=[])
+[2026-11-27 00:53:43] INFO    [visionboard] ======================================================================
+[2026-11-27 00:53:43] INFO    [visionboard] VisionBoard Engineering Studio API shutting down...
