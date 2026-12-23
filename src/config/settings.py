@@ -1,7 +1,17 @@
+import os
+from dotenv import load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import Optional
 
+load_dotenv()
+
+
 class Settings(BaseSettings):
+    @property
+    def production(self) -> bool:
+        env = os.getenv("APP_ENV") or os.getenv("APP") or ""
+        return env.lower() in {"prod", "production"} or bool(os.getenv("RENDER"))
+
     # App Settings
     APP_NAME: str = "Production RAG System"
     API_V1_STR: str = "/api/v1"
@@ -21,7 +31,6 @@ class Settings(BaseSettings):
     # Retrieval Configuration
     QDRANT_URL: Optional[str] = None
     QDRANT_API_KEY: Optional[str] = None
-    BM25_INDEX_PATH: str = "./data/bm25_index.pkl"
     CHUNK_SIZE: int = 800
     CHUNK_OVERLAP: int = 100
     

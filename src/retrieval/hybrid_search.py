@@ -5,9 +5,9 @@ from src.retrieval.bm25_search import BM25SearchService
 from src.config.settings import settings
 
 class HybridSearchService:
-    def __init__(self):
-        self.vector_store = VectorStoreService()
-        self.bm25_store = BM25SearchService()
+    def __init__(self, vector_store=None, bm25_store=None):
+        self.vector_store = vector_store or VectorStoreService()
+        self.bm25_store = bm25_store or BM25SearchService()
 
     def rrf_fusion(self, vector_results: List[Document], bm25_results: List[Document], k=60) -> List[Document]:
         """Reciprocal Rank Fusion algorithm"""
@@ -45,10 +45,13 @@ class HybridSearchService:
         
         return reranked_docs
 
-    def search(self, query: str) -> List[Document]:
+    def search_with_counts(self, query: str) -> tuple[List[Document], int, int]:
         vector_results = self.vector_store.search(query, top_k=settings.TOP_K_VECTOR)
         bm25_results = self.bm25_store.search(query, top_k=settings.TOP_K_BM25)
         
         hybrid_results = self.rrf_fusion(vector_results, bm25_results)
         
-        return hybrid_results
+        return hybrid_results, len(vector_results), len(bm25_results)
+
+    def search(self, query: str) -> List[Document]:
+        return self.search_with_counts(query)[0]

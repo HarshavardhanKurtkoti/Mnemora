@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { fetchHealthServices } from "@/lib/api";
-import { Search, ExternalLink, Activity, Sparkles, Terminal } from "lucide-react";
+import { Search, ExternalLink } from "lucide-react";
 import { CommandPalette } from "@/components/command-palette";
 import { cn } from "@/lib/utils";
 
@@ -16,9 +16,9 @@ export function Header() {
 
   useEffect(() => {
     fetchHealthServices()
-      .then((data: any) => {
+      .then((data: {services: {status: string}[]; environment: string}) => {
         const services = data?.services || [];
-        const isAllHealthy = services.length === 0 || services.every((s: any) => s.status === "healthy");
+        const isAllHealthy = services.length > 0 && services.every((s) => s.status === "healthy");
         setHealthStatus(isAllHealthy ? "healthy" : "degraded");
         if (data?.environment) setEnvironment(data.environment);
       })
@@ -39,7 +39,7 @@ export function Header() {
       return { kicker: "03", name: "Retrieval", subtitle: "Multi-Stage Pipeline Inspector" };
     }
     if (pathname.startsWith("/evaluation")) {
-      return { kicker: "04", name: "Evaluation", subtitle: "Ragas Quality Standards" };
+      return { kicker: "04", name: "Evaluation", subtitle: "Retrieval benchmark" };
     }
     if (pathname.startsWith("/system")) {
       return { kicker: "05", name: "System", subtitle: "Topology & Diagnostics" };
@@ -60,9 +60,9 @@ export function Header() {
             </span>
           </Link>
 
-          <span className="text-muted-foreground/40 text-xs font-mono">/</span>
+          <span className="hidden md:inline text-muted-foreground/40 text-xs font-mono">/</span>
 
-          <div className="flex items-center gap-2 text-xs font-mono">
+          <div className="hidden lg:flex items-center gap-2 text-xs font-mono">
             <span className="text-muted-foreground">Workspace</span>
             <span className="text-muted-foreground/40">/</span>
             <span className="text-accent font-medium">{section.kicker}</span>
@@ -74,6 +74,7 @@ export function Header() {
         <div className="flex items-center gap-3">
           {/* Quick Search Button */}
           <button
+            aria-label="Open command palette"
             onClick={() => setCommandOpen(true)}
             className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-subtle border border-border text-xs text-muted-foreground hover:text-foreground hover:border-line transition-all group"
           >
@@ -111,7 +112,7 @@ export function Header() {
                healthStatus === "checking" ? "Checking..." : "Disconnected"}
             </span>
             {environment && (
-              <span className="hidden sm:inline text-[10px] font-mono text-muted-foreground/60 border-l border-border pl-1.5">
+              <span className="hidden xl:inline text-[10px] font-mono text-muted-foreground/60 border-l border-border pl-1.5">
                 {environment}
               </span>
             )}
@@ -122,7 +123,7 @@ export function Header() {
             href="https://www.harshakurtkoti.in"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-accent transition-colors px-2 py-1 rounded bg-raised/40 hover:bg-raised border border-border/60"
+            className="hidden md:flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-accent transition-colors px-2 py-1 rounded bg-raised/40 hover:bg-raised border border-border/60"
             title="Harsha Kurtkoti — Backend, AI & Infrastructure"
           >
             <span className="font-semibold text-accent">HK</span>

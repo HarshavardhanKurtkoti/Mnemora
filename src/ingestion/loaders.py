@@ -5,7 +5,6 @@ from langchain_core.documents import Document
 from langchain_community.document_loaders import (
     PyPDFLoader,
     TextLoader,
-    UnstructuredMarkdownLoader,
     WebBaseLoader,
 )
 
@@ -29,7 +28,8 @@ class DocumentLoaderService:
         
     @staticmethod
     def load_markdown(file_path: str) -> List[Document]:
-        loader = UnstructuredMarkdownLoader(file_path)
+        # Preserve headings for MarkdownHeaderTextSplitter.
+        loader = TextLoader(file_path, encoding="utf-8-sig")
         docs = loader.load()
         return DocumentLoaderService._add_metadata(docs, source=os.path.basename(file_path))
         

@@ -1,77 +1,35 @@
 import os
+from pathlib import Path
+
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import declarative_base, sessionmaker
 
-from dotenv import load_dotenv
-load_dotenv()
+from src.config.settings import settings
 
-import os
-import logging
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.ext.declarative import declarative_base
 
-from dotenv import load_dotenv
-load_dotenv()
+def build_engine(url: str | None):
+    if not url:
+        if settings.production:
+            raise RuntimeError("DATABASE_URL is required in production")
+        url = "sqlite:///./data/mnemora.db"
 
-logger = logging.getLogger(__name__)
+    if url.startswith("sqlite"):
+        if settings.production:
+            raise RuntimeError("Production requires persistent PostgreSQL storage")
+        path = url.removeprefix("sqlite:///")
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        return create_engine(url, connect_args={"check_same_thread": False})
 
-# Fallback to sqlite if DATABASE_URL is not set or default
-SQLALCHEMY_DATABASE_URL = os.getenv(
-    "DATABASE_URL", 
-    "sqlite:///./data/mnemora.db"
-)
+    url = url.replace("postgres://", "postgresql://", 1)
+    return create_engine(url, connect_args={"connect_timeout": 5}, pool_pre_ping=True)
 
-# Normalize legacy postgres:// scheme to postgresql:// for SQLAlchemy 2.0+
-if SQLALCHEMY_DATABASE_URL.startswith("postgres://"):
-    SQLALCHEMY_DATABASE_URL = SQLALCHEMY_DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
-def _create_sqlite_dir(url: str):
-    if url.startswith("sqlite:///"):
-        db_path = url.replace("sqlite:///", "")
-        db_dir = os.path.dirname(db_path)
-        if db_dir:
-            os.makedirs(db_dir, exist_ok=True)
-
-ACTIVE_DB_TYPE = "SQLite (Local DB)"
-engine = None
-
-if SQLALCHEMY_DATABASE_URL.startswith("sqlite"):
-    _create_sqlite_dir(SQLALCHEMY_DATABASE_URL)
-    engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
-    ACTIVE_DB_TYPE = "SQLite (Local DB)"
-else:
-    # Remote database (e.g. PostgreSQL / Supabase)
-    try:
-        # Test connection with a 5-second timeout to prevent indefinite container hang/crash
-        temp_engine = create_engine(
-            SQLALCHEMY_DATABASE_URL, 
-            connect_args={"connect_timeout": 5},
-            pool_pre_ping=True
-        )
-        with temp_engine.connect() as conn:
-            pass
-        engine = temp_engine
-        ACTIVE_DB_TYPE = "PostgreSQL"
-        logger.info("Successfully connected to primary PostgreSQL database.")
-    except Exception as exc:
-        logger.warning(
-            f"Failed to connect to configured DATABASE_URL: {exc}. "
-            "Falling back to local SQLite to ensure the application remains operational."
-        )
-        fallback_url = "sqlite:///./data/mnemora.db"
-        _create_sqlite_dir(fallback_url)
-        engine = create_engine(fallback_url, connect_args={"check_same_thread": False})
-        ACTIVE_DB_TYPE = "SQLite (Fallback - Remote DB Unreachable)"
-
+engine = build_engine(os.getenv("DATABASE_URL"))
+ACTIVE_DB_TYPE = "SQLite (Local DB)" if engine.dialect.name == "sqlite" else "PostgreSQL"
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
+def get_db():
+    with SessionLocal() as db:
+        yield db

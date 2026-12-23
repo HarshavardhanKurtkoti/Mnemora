@@ -1,0 +1,13 @@
+{
+  "commit": "c8f5cda9ce749d6e00d33bb48cb585a331d8f1f8",
+  "job": "https://github.com/HarshavardhanKurtkoti/Mnemora/actions/runs/46948773888/job/143704269345",
+  "documents": 12,
+  "questions": 60,
+  "scored": 50,
+  "results": [
+    {"name":"Vector Search","recall5":0.517,"recall10":0.517,"hit5":0.580,"mrr10":0.521,"p95":15.3},
+    {"name":"BM25","recall5":0.427,"recall10":0.487,"hit5":0.500,"mrr10":0.417,"p95":0.2},
+    {"name":"Hybrid RRF","recall5":0.487,"recall10":0.517,"hit5":0.540,"mrr10":0.483,"p95":15.5},
+    {"name":"Hybrid + Reranker","recall5":0.490,"recall10":0.517,"hit5":0.540,"mrr10":0.525,"p95":192.0}
+  ]
+}

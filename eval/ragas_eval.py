@@ -10,6 +10,10 @@ mock_vertexai = ModuleType("langchain_community.chat_models.vertexai")
 mock_vertexai.ChatVertexAI = DummyChatVertexAI
 sys.modules["langchain_community.chat_models.vertexai"] = mock_vertexai
 
+if __name__ == "__main__" and not os.getenv("OPENAI_API_KEY"):
+    print("::warning::Generation evaluation skipped. OPENAI_API_KEY is missing.")
+    sys.exit(0)
+
 from datasets import Dataset
 from ragas import evaluate
 from ragas.metrics import faithfulness, answer_relevancy as answer_relevance
@@ -17,7 +21,7 @@ from ragas.metrics import faithfulness, answer_relevancy as answer_relevance
 # Add root directory to python path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from src.retrieval.hybrid_search import HybridSearchService
+from eval.benchmark_store import build_benchmark_store
 from src.generation.llm import GenerationService
 from src.retrieval.reranker import ReRankerService
 
@@ -27,50 +31,11 @@ def load_dataset():
         return json.load(f)
 
 def run_evaluation():
-    hybrid_search = HybridSearchService()
-    
-    # Ensure database is populated
-    try:
-        sample = hybrid_search.vector_store.search("test", top_k=1)
-        if not sample:
-            print("Vector database is empty. Autopopulating with benchmark corpus...")
-            corpus_dir = os.path.join(os.path.dirname(__file__), "..", "docs", "corpus")
-            if not os.path.exists(corpus_dir):
-                print(f"Corpus directory {corpus_dir} not found. Ingestion failed.")
-                sys.exit(1)
-                
-            from src.ingestion.loaders import DocumentLoaderService
-            from src.ingestion.chunking import ChunkingService
-            
-            chunker = ChunkingService()
-            all_chunks = []
-            
-            for filename in os.listdir(corpus_dir):
-                if not filename.endswith(".md"):
-                    continue
-                filepath = os.path.join(corpus_dir, filename)
-                docs = DocumentLoaderService.load_any(filepath)
-                for doc in docs:
-                    doc.metadata["source"] = filename
-                    doc.metadata["document_id"] = filename
-                chunks = chunker.chunk_documents(docs)
-                all_chunks.extend(chunks)
-                
-            if not all_chunks:
-                print("No chunks extracted from corpus.")
-                sys.exit(1)
-                
-            hybrid_search.vector_store.add_documents(all_chunks)
-            hybrid_search.bm25_store.add_documents(all_chunks)
-            print(f"Successfully ingested {len(all_chunks)} chunks into vector store and BM25 index.")
-    except Exception as e:
-        print(f"Error checking/populating database: {e}")
-        sys.exit(1)
-        
+    raw_data = load_dataset()
+    hybrid_search = build_benchmark_store(raw_data)
     reranker = ReRankerService()
     generation = GenerationService()
     
-    raw_data = load_dataset()
     eval_data = {
         "question": [],
         "answer": [],
@@ -146,38 +111,6 @@ def run_evaluation():
     
     dataset = Dataset.from_dict(eval_data)
     
-    if not os.getenv("OPENAI_API_KEY"):
-        print("\n[WARNING] OPENAI_API_KEY is not set. Skipping Ragas evaluation metrics (Faithfulness, Answer Relevance).")
-        # Save baseline with custom metrics only
-        baseline_path = os.path.join(os.path.dirname(__file__), "results", "baseline.json")
-        baseline_data = {}
-        if os.path.exists(baseline_path):
-            with open(baseline_path, "r") as f:
-                baseline_data = json.load(f)
-        baseline_data["generation"] = {
-            "faithfulness": 0.0,
-            "answer_relevance": 0.0,
-            "citation_validity": citation_validity,
-            "citation_coverage": citation_coverage,
-            "no_answer_accuracy": no_answer_accuracy,
-            "false_answer_rate": false_answer_rate
-        }
-        os.makedirs(os.path.dirname(baseline_path), exist_ok=True)
-        
-        # Add metadata stats
-        import subprocess
-        commit_hash = subprocess.check_output(["git", "rev-parse", "HEAD"]).decode("utf-8").strip() if os.path.exists(".git") else "unknown"
-        baseline_data["metadata"] = {
-            "git_commit": commit_hash,
-            "documents": 12,
-            "questions": len(raw_data)
-        }
-        
-        with open(baseline_path, "w") as f:
-            json.dump(baseline_data, f, indent=2)
-        print(f"Saved custom metrics baseline to {baseline_path}")
-        return
-        
     print("Running Ragas evaluation (Faithfulness, Answer Relevance)...")
     result = evaluate(
         dataset,
@@ -187,22 +120,17 @@ def run_evaluation():
         ],
     )
     
-    print("\nGeneration Metrics (Ragas):")
-    for key, value in result.items():
-        print(f"{key:<20}: {value:.4f}")
-        
-    baseline_path = os.path.join(os.path.dirname(__file__), "results", "baseline.json")
-    
-    # Load existing baseline (from retrieval_eval)
+    scores = result.to_pandas()
+    metrics = scores[["faithfulness", "answer_relevancy"]]
+    if metrics.empty or metrics.isna().any().any():
+        raise ValueError("Incomplete RAGAS evaluation")
+    baseline_path = os.path.join(os.path.dirname(__file__), "results", "generation-latest.json")
+    os.makedirs(os.path.dirname(baseline_path), exist_ok=True)
     baseline_data = {}
-    if os.path.exists(baseline_path):
-        with open(baseline_path, "r") as f:
-            baseline_data = json.load(f)
-            
     # Append generation metrics
     baseline_data["generation"] = {
-        "faithfulness": result.get("faithfulness", 0),
-        "answer_relevance": result.get("answer_relevance", 0),
+        "faithfulness": float(metrics.faithfulness.mean()),
+        "answer_relevance": float(metrics.answer_relevancy.mean()),
         "citation_validity": citation_validity,
         "citation_coverage": citation_coverage,
         "no_answer_accuracy": no_answer_accuracy,
@@ -222,7 +150,7 @@ def run_evaluation():
     with open(baseline_path, "w") as f:
         json.dump(baseline_data, f, indent=2)
         
-    print(f"\nSaved generation baseline to {baseline_path}")
+    print(f"\nSaved generation results to {baseline_path}")
 
 if __name__ == "__main__":
     run_evaluation()

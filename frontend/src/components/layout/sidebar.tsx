@@ -3,40 +3,25 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import { 
-  MessageSquare, 
-  Library, 
-  Search, 
-  LineChart, 
-  Server, 
-  Sparkles,
-  Command,
-  Activity,
-  ChevronRight,
-  Database,
-  Layers,
-  ArrowUpRight
-} from "lucide-react";
+import { MessageSquare, Library, Search, LineChart, Server, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { CommandPalette } from "@/components/command-palette";
 import { fetchOverviewStats } from "@/lib/api";
 
 const navigation = [
   { name: "Ask", href: "/ask", icon: MessageSquare, shortcut: "1", description: "Grounded Q&A" },
   { name: "Knowledge", href: "/knowledge", icon: Library, shortcut: "2", description: "Document corpus" },
   { name: "Retrieval", href: "/retrieval", icon: Search, shortcut: "3", description: "Pipeline inspector" },
-  { name: "Evaluation", href: "/evaluation", icon: LineChart, shortcut: "4", description: "Ragas quality" },
+  { name: "Evaluation", href: "/evaluation", icon: LineChart, shortcut: "4", description: "Retrieval benchmark" },
   { name: "System", href: "/system", icon: Server, shortcut: "5", description: "Engine diagnostics" },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
-  const [commandOpen, setCommandOpen] = useState(false);
-  const [stats, setStats] = useState({ documents_indexed: 12, chunks_stored: 423 });
+  const [stats, setStats] = useState({ documents_indexed: 0, chunks_stored: 0 });
 
   useEffect(() => {
     fetchOverviewStats()
-      .then((res: any) => {
+      .then((res: typeof stats) => {
         if (res && res.documents_indexed) {
           setStats(res);
         }
@@ -61,7 +46,16 @@ export function Sidebar() {
 
   return (
     <>
-      <aside className="flex h-full w-64 flex-col border-r border-border bg-[#080e0d] shrink-0 select-none">
+      <nav aria-label="Workspace" className="flex shrink-0 overflow-x-auto border-b border-line bg-background md:hidden">
+        {navigation.map(({name, href, icon: Icon}) => (
+          <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
+            className={cn("flex flex-1 flex-col items-center gap-1 px-1 py-2 text-[10px]",
+              pathname === href ? "bg-surface text-mint" : "text-muted-foreground")}>
+            <Icon size={16} aria-hidden />{name}
+          </Link>
+        ))}
+      </nav>
+      <aside className="hidden md:flex h-full w-64 flex-col border-r border-border bg-[#080e0d] shrink-0 select-none">
         {/* Brand Header */}
         <div className="px-5 pt-5 pb-3 border-b border-border/60">
           <Link href="/ask" className="flex items-center gap-2.5 group">
@@ -82,22 +76,6 @@ export function Sidebar() {
               </p>
             </div>
           </Link>
-        </div>
-
-        {/* Quick Search / Command Palette Trigger */}
-        <div className="px-3.5 py-3">
-          <button
-            onClick={() => setCommandOpen(true)}
-            className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-surface-subtle border border-border text-xs text-muted-foreground hover:text-foreground hover:border-line hover:bg-raised transition-all group"
-          >
-            <div className="flex items-center gap-2">
-              <Search className="h-3.5 w-3.5 text-muted-foreground group-hover:text-accent transition-colors" />
-              <span className="text-[11px]">Quick Jump...</span>
-            </div>
-            <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-border bg-raised text-muted-foreground">
-              ⌘K
-            </kbd>
-          </button>
         </div>
 
         {/* Navigation Section */}
@@ -199,7 +177,6 @@ export function Sidebar() {
         </div>
       </aside>
 
-      <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
     </>
   );
 }

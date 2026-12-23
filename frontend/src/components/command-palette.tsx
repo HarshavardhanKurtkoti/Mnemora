@@ -2,20 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { 
-  Search, 
-  MessageSquare, 
-  Library, 
-  Layers, 
-  LineChart, 
-  Server, 
-  ExternalLink, 
-  ArrowRight,
-  Sparkles,
-  Command,
-  X
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Search, MessageSquare, Library, Layers, LineChart, Server, ExternalLink, ArrowRight, Sparkles, X } from "lucide-react";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -26,7 +13,7 @@ const PAGES = [
   { name: "Ask", description: "Query documents with grounded answers and citations", href: "/ask", icon: MessageSquare, shortcut: "1" },
   { name: "Knowledge Base", description: "Manage source documents, chunks, and ingestion", href: "/knowledge", icon: Library, shortcut: "2" },
   { name: "Retrieval Inspector", description: "Multi-stage pipeline inspection across dense, sparse, and reranked", href: "/retrieval", icon: Layers, shortcut: "3" },
-  { name: "Evaluation", description: "Ragas quality metrics, benchmark comparisons, and recall@k", href: "/evaluation", icon: LineChart, shortcut: "4" },
+  { name: "Evaluation", description: "Retrieval benchmarks and recorded latency", href: "/evaluation", icon: LineChart, shortcut: "4" },
   { name: "System Topology", description: "Engine diagnostics, service health, and runtime configuration", href: "/system", icon: Server, shortcut: "5" },
 ];
 
@@ -41,7 +28,6 @@ const SAMPLE_QUERIES = [
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const router = useRouter();
   const [search, setSearch] = useState("");
-  const [selectedIndex, setSelectedIndex] = useState(0);
 
   // Close on Escape or open on Cmd+K
   useEffect(() => {
@@ -71,7 +57,6 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     return SAMPLE_QUERIES.filter(s => s.text.toLowerCase().includes(q));
   }, [search]);
 
-  const totalItems = filteredPages.length + filteredQueries.length;
 
   const navigateTo = (url: string) => {
     onOpenChange(false);
@@ -99,7 +84,6 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
-              setSelectedIndex(0);
             }}
             placeholder="Type a command, query, or jump to page..."
             className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"

@@ -75,6 +75,12 @@ jobs:
       run: |
         python eval/retrieval_eval.py
 
+    - uses: actions/upload-artifact@v4
+      with:
+        name: retrieval-${{ github.sha }}
+        path: eval/results/retrieval-latest.json
+        if-no-files-found: error
+
   ragas-eval:
     name: 🎯 Ragas LLM Evaluation
     runs-on: ubuntu-latest
@@ -101,3 +107,28 @@ jobs:
         OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       run: |
         python eval/ragas_eval.py
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: generation-${{ github.sha }}
+        path: eval/results/generation-latest.json
+        if-no-files-found: ignore
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm quality
+      - run: pnpm build

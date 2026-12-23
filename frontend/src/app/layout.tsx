@@ -1,20 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import "@fontsource-variable/geist/index.css";
+import "@fontsource-variable/jetbrains-mono/index.css";
 import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Sidebar } from "@/components/layout/sidebar";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Mnemora — RAG Engineering Platform",
@@ -27,13 +16,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark`}
-    >
-      <body className="h-screen w-screen overflow-hidden flex flex-col bg-background text-foreground antialiased selection:bg-mint/20">
+    <html lang="en" className="dark">
+      <body className="h-dvh w-full overflow-hidden flex flex-col bg-background text-foreground antialiased selection:bg-mint/20">
         <Header />
-        <div className="flex flex-1 overflow-hidden min-h-0">
+        <div className="flex flex-col md:flex-row flex-1 overflow-hidden min-h-0">
           <Sidebar />
           <main className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden bg-background">
             {children}

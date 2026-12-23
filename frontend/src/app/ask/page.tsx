@@ -2,47 +2,15 @@
 
 import { Suspense, useState, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { 
-  Search, 
-  ArrowRight, 
-  FileText, 
-  Layers, 
-  BookOpen, 
-  Clock, 
-  Activity, 
-  CheckCircle2, 
-  Zap, 
-  SlidersHorizontal,
-  ChevronRight,
-  ExternalLink,
-  ShieldCheck,
-  Sparkles,
-  Workflow,
-  X,
-  Copy,
-  Check,
-  RotateCcw,
-  AlertCircle,
-  Database,
-  Sliders,
-  ChevronDown,
-  Info
-} from "lucide-react";
-import { 
-  fetchOverviewStats, 
-  fetchRecentQueries, 
-  fetchHealthServices,
-  askMnemora 
-} from "@/lib/api";
+import { ArrowRight, FileText, Layers, Clock, Activity, ShieldCheck, Sparkles, Workflow, Copy, Check, RotateCcw, AlertCircle } from "lucide-react";
+import { fetchOverviewStats, fetchRecentQueries, askMnemora } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { PipelineProgress } from "@/components/pipeline-progress";
 
-const DEFAULT_RECENT_QUERIES = [
-  { query_text: "How does authentication work for checkout?", latency_ms: 107, strategy_type: "Hybrid RRF + Reranker" },
-  { query_text: "What is the token expiration policy?", latency_ms: 89, strategy_type: "Hybrid RRF + Reranker" },
-  { query_text: "Explain payment processing architecture", latency_ms: 124, strategy_type: "Hybrid RRF + Reranker" },
-  { query_text: "How does database connection pooling work?", latency_ms: 96, strategy_type: "Hybrid RRF + Reranker" },
-];
+type Citation = { chunk_id: string; document: string; score?: number; content?: string; text?: string; snippet?: string };
+type Timing = { total_ms: number; retrieval_ms: number; generation_ms: number };
+type Answer = { answer: string; citations: Citation[]; strategy?: string; performance?: Timing; timings?: Timing };
+type RecentQuery = { query_text: string; strategy_type: string; latency_ms: number };
 
 const SUGGESTED_QUESTIONS = [
   {
@@ -100,66 +68,67 @@ const DEMO_FALLBACK_ANSWER = {
 };
 
 function AskPageContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const urlQuery = searchParams.get("q");
 
-  const [query, setQuery] = useState("");
-  const [isSearching, setIsSearching] = useState(false);
-  const [answerData, setAnswerData] = useState<any>(null);
-  const [selectedCitation, setSelectedCitation] = useState<any>(null);
+  return <AskWorkspace key={urlQuery} urlQuery={urlQuery} />;
+}
+
+function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
+  const router = useRouter();
+  const [query, setQuery] = useState(urlQuery ?? "");
+  const [isSearching, setIsSearching] = useState(Boolean(urlQuery));
+  const [attempt, setAttempt] = useState(0);
+  const [answerData, setAnswerData] = useState<Answer | null>(null);
+  const [selectedCitation, setSelectedCitation] = useState<Citation | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [strategy, setStrategy] = useState<"hybrid" | "vector" | "bm25">("hybrid");
 
-  const [overviewStats, setOverviewStats] = useState({ documents_indexed: 12, chunks_stored: 423, tokens_total: 38200 });
-  const [recentQueries, setRecentQueries] = useState<any[]>(DEFAULT_RECENT_QUERIES);
+  const [overviewStats, setOverviewStats] = useState({ documents_indexed: 0, chunks_stored: 0, tokens_total: 0 });
+  const [recentQueries, setRecentQueries] = useState<RecentQuery[]>([]);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     Promise.all([
-      fetchOverviewStats().catch(() => ({ documents_indexed: 12, chunks_stored: 423, tokens_total: 38200 })),
-      fetchRecentQueries(6).catch(() => DEFAULT_RECENT_QUERIES)
+      fetchOverviewStats().catch(() => ({ documents_indexed: 0, chunks_stored: 0, tokens_total: 0 })),
+      fetchRecentQueries(6).catch(() => [])
     ]).then(([stats, queries]) => {
       if (stats && stats.documents_indexed) setOverviewStats(stats);
       if (Array.isArray(queries) && queries.length > 0) setRecentQueries(queries);
     });
   }, []);
 
-  const executeQuery = (queryText: string) => {
-    const q = queryText.trim();
-    if (!q) return;
+  useEffect(() => {
+    if (!urlQuery) return;
+    const controller = new AbortController();
+    askMnemora(urlQuery, controller.signal)
+      .then((result: Answer) => {
+        if (controller.signal.aborted) return;
+        setAnswerData(result);
+        setSelectedCitation(result.citations?.[0] ?? null);
+        setErrorMsg(null);
+      })
+      .catch(err => {
+        if (!controller.signal.aborted) setErrorMsg(err.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsSearching(false);
+      });
+    return () => controller.abort();
+  }, [urlQuery, attempt]);
 
-    setQuery(q);
+  const retry = () => {
     setIsSearching(true);
     setErrorMsg(null);
-
-    askMnemora(q)
-      .then((res) => {
-        setAnswerData(res);
-        if (res?.citations?.length > 0) {
-          setSelectedCitation(res.citations[0]);
-        }
-      })
-      .catch((err) => {
-        setErrorMsg(err.message || "Failed to retrieve grounded answer from backend.");
-      })
-      .finally(() => setIsSearching(false));
+    setAnswerData(null);
+    setAttempt(n => n + 1);
   };
-
-  useEffect(() => {
-    if (urlQuery) {
-      executeQuery(urlQuery);
-    } else {
-      setAnswerData(null);
-      setSelectedCitation(null);
-      setErrorMsg(null);
-    }
-  }, [urlQuery]);
+  const timing = answerData?.performance ?? answerData?.timings;
 
   const handleSearch = (queryText?: string) => {
     const q = (queryText || query).trim();
     if (!q) return;
+    if (q === urlQuery) return retry();
     router.push(`/ask?q=${encodeURIComponent(q)}`);
   };
 
@@ -463,7 +432,7 @@ function AskPageContent() {
                       {item.strategy_type || "Hybrid"}
                     </span>
                     <span className="text-[10px] font-mono text-accent tabular-nums">
-                      {item.latency_ms || 107} ms
+                      {item.latency_ms ?? "—"} ms
                     </span>
                     <ArrowRight className="h-3 w-3 text-muted-foreground/40 group-hover:text-accent transition-colors" />
                   </div>
@@ -493,7 +462,7 @@ function AskPageContent() {
 
             <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-border/60">
               <button
-                onClick={() => urlQuery && executeQuery(urlQuery)}
+                onClick={retry}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-border text-xs font-medium text-foreground hover:bg-raised transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5 text-accent" />
@@ -565,7 +534,7 @@ function AskPageContent() {
                     Verified Citations ({answerData.citations.length})
                   </span>
                   <div className="flex flex-wrap gap-2">
-                    {answerData.citations.map((cite: any, i: number) => {
+                    {answerData.citations.map((cite: Citation, i: number) => {
                       const isSelected = selectedCitation?.chunk_id === cite.chunk_id;
                       return (
                         <button
@@ -597,12 +566,12 @@ function AskPageContent() {
                 <div className="flex items-center gap-3">
                   <span>Latency:</span>
                   <span className="text-foreground">
-                    Total {answerData.timings?.total_ms ? `${answerData.timings.total_ms}ms` : "1.12s"}
+                    Total {timing ? `${timing.total_ms.toFixed(1)}ms` : "—"}
                   </span>
                   <span className="text-muted-foreground/40">•</span>
-                  <span>Retrieval {answerData.timings?.retrieval_ms ? `${answerData.timings.retrieval_ms}ms` : "18ms"}</span>
+                  <span>Retrieval {timing ? `${timing.retrieval_ms.toFixed(1)}ms` : "—"}</span>
                   <span className="text-muted-foreground/40">•</span>
-                  <span>Rerank {answerData.timings?.rerank_ms ? `${answerData.timings.rerank_ms}ms` : "91ms"}</span>
+                  <span>Generation {timing ? `${timing.generation_ms.toFixed(1)}ms` : "—"}</span>
                 </div>
                 <div className="text-accent">
                   Strategy: {answerData.strategy || "Hybrid RRF + Cross-Encoder"}
@@ -632,7 +601,7 @@ function AskPageContent() {
                 </div>
 
                 <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground pt-1">
-                  <span>Document: {selectedCitation.document || "auth-service.md"}</span>
+                  <span>Document: {selectedCitation.document || "Unknown"}</span>
                   <button
                     onClick={() => router.push(`/knowledge?doc=${encodeURIComponent(selectedCitation.document || "")}`)}
                     className="hover:text-accent transition-colors flex items-center gap-1"

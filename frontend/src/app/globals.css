@@ -7,8 +7,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-geist-mono), "JetBrains Mono", Consolas, monospace;
+  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono Variable", Consolas, monospace;
   --font-serif: Georgia, "Times New Roman", serif;
   --font-heading: var(--font-sans);
 
@@ -66,14 +66,14 @@
 
   /* HK Design System Palette (from harshakurtkoti.in) */
   --canvas: #080d10;
-  --surface: #101918;
+  --surface: #121e1d;
   --surface-subtle: #0b1312;
-  --raised: #15221e;
+  --raised: #1d302b;
   --raised-hover: #1c2e29;
   --ink: #f1f5f4;
   --mint: #a7f3d0;
   --signal: #34d399;
-  --muted-text: #9aaba8;
+  --muted-text: #b4c0bf;
   --quiet-text: #6e807d;
   --line: #202e2b;
   --hairline: #16221f;
@@ -81,19 +81,19 @@
   /* Semantic UI Tokens */
   --background: #080d10;
   --foreground: #f1f5f4;
-  --card: #101918;
+  --card: #121e1d;
   --card-foreground: #f1f5f4;
-  --popover: #101918;
+  --popover: #121e1d;
   --popover-foreground: #f1f5f4;
   
   --primary: #a7f3d0;
   --primary-foreground: #091712;
   
-  --secondary: #15221e;
+  --secondary: #1d302b;
   --secondary-foreground: #f1f5f4;
   
   --muted: #131d1b;
-  --muted-foreground: #9aaba8;
+  --muted-foreground: #b4c0bf;
   
   --accent: #a7f3d0;
   --accent-foreground: #091712;
@@ -114,10 +114,10 @@
   
   --sidebar: #0a1110;
   --sidebar-background: #0a1110;
-  --sidebar-foreground: #9aaba8;
+  --sidebar-foreground: #b4c0bf;
   --sidebar-primary: #a7f3d0;
   --sidebar-primary-foreground: #091712;
-  --sidebar-accent: #15221e;
+  --sidebar-accent: #1d302b;
   --sidebar-accent-foreground: #f1f5f4;
   --sidebar-border: #1a2623;
   --sidebar-ring: #a7f3d0;

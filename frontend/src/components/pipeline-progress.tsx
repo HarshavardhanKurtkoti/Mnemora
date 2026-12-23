@@ -1,20 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { 
-  Activity, 
-  CheckCircle2, 
-  Clock, 
-  Database, 
-  Layers, 
-  Sparkles, 
-  Workflow, 
-  Zap,
-  ArrowRight,
-  Cpu,
-  FileCode2,
-  ShieldCheck
-} from "lucide-react";
+import { Activity, CheckCircle2, Clock, Database, Layers, Zap, Cpu, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface PipelineProgressProps {
@@ -29,7 +16,7 @@ interface StepInfo {
   subtext: string;
   detail: string;
   badge: string;
-  icon: any;
+  icon: import("lucide-react").LucideIcon;
 }
 
 const QUERY_STEPS: StepInfo[] = [
@@ -76,16 +63,14 @@ const QUERY_STEPS: StepInfo[] = [
 ];
 
 export function PipelineProgress({ isActive, query, mode = "query" }: PipelineProgressProps) {
+  return isActive ? <ActiveProgress query={query} mode={mode} /> : null;
+}
+
+function ActiveProgress({query, mode}: Omit<PipelineProgressProps, "isActive">) {
   const [elapsed, setElapsed] = useState(0);
   const [progress, setProgress] = useState(5);
 
   useEffect(() => {
-    if (!isActive) {
-      setElapsed(0);
-      setProgress(5);
-      return;
-    }
-
     const startTime = Date.now();
     const interval = setInterval(() => {
       const ms = Date.now() - startTime;
@@ -103,9 +88,9 @@ export function PipelineProgress({ isActive, query, mode = "query" }: PipelinePr
     }, 100);
 
     return () => clearInterval(interval);
-  }, [isActive]);
+  }, []);
 
-  if (!isActive) return null;
+
 
   // Calculate current active step based on elapsed time
   let activeStepIndex = 0;
@@ -124,12 +109,12 @@ export function PipelineProgress({ isActive, query, mode = "query" }: PipelinePr
           <div className="h-2 w-2 rounded-full bg-signal animate-ping" />
           <div>
             <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-foreground flex items-center gap-2">
-              <span>Pipeline Execution in Progress</span>
+              <span>Estimated pipeline progress</span>
               <span className="text-[10px] text-accent lowercase font-normal">({mode})</span>
             </h3>
             {query && (
               <p className="text-[11px] text-muted-foreground truncate max-w-md mt-0.5">
-                Query: "{query}"
+                Query: “{query}”
               </p>
             )}
           </div>

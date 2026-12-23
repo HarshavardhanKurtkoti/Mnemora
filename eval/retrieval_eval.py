@@ -8,7 +8,7 @@ from typing import List, Dict, Any
 # Add root directory to python path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from src.retrieval.hybrid_search import HybridSearchService
+from eval.benchmark_store import build_benchmark_store
 from src.retrieval.reranker import ReRankerService
 from src.config.settings import settings
 
@@ -41,47 +41,9 @@ def calculate_metrics(results, expected_chunks, k):
     return {"hit_rate": int(hit), "recall": recall, "mrr": mrr}
 
 def evaluate_retrieval():
-    hybrid_search = HybridSearchService()
-    
-    try:
-        sample = hybrid_search.vector_store.search("test", top_k=1)
-        if not sample:
-            print("Vector database is empty. Autopopulating with benchmark corpus...")
-            corpus_dir = os.path.join(os.path.dirname(__file__), "..", "docs", "corpus")
-            if not os.path.exists(corpus_dir):
-                print(f"Corpus directory {corpus_dir} not found. Ingestion failed.")
-                sys.exit(1)
-                
-            from src.ingestion.loaders import DocumentLoaderService
-            from src.ingestion.chunking import ChunkingService
-            
-            chunker = ChunkingService()
-            all_chunks = []
-            
-            for filename in os.listdir(corpus_dir):
-                if not filename.endswith(".md"):
-                    continue
-                filepath = os.path.join(corpus_dir, filename)
-                docs = DocumentLoaderService.load_any(filepath)
-                for doc in docs:
-                    doc.metadata["source"] = filename
-                    doc.metadata["document_id"] = filename
-                chunks = chunker.chunk_documents(docs)
-                all_chunks.extend(chunks)
-                
-            if not all_chunks:
-                print("No chunks extracted from corpus.")
-                sys.exit(1)
-                
-            hybrid_search.vector_store.add_documents(all_chunks)
-            hybrid_search.bm25_store.add_documents(all_chunks)
-            print(f"Successfully ingested {len(all_chunks)} chunks into vector store and BM25 index.")
-    except Exception as e:
-        print(f"Evaluation failed: Error accessing or populating database: {e}")
-        sys.exit(1)
-        
-    reranker = ReRankerService()
     dataset = load_dataset()
+    hybrid_search = build_benchmark_store(dataset)
+    reranker = ReRankerService()
     
     # We will track metrics per strategy, broken down by category, and latency
     strategies = ["Vector Search", "BM25", "Hybrid RRF", "Hybrid + Reranker"]
@@ -235,18 +197,13 @@ def evaluate_retrieval():
         print(f"{strategy:<20} | {l['p50_ms']:<10.1f} | {l['p95_ms']:<10.1f} | {l['p99_ms']:<10.1f}")
         
     os.makedirs("eval/results", exist_ok=True)
-    baseline_path = "eval/results/baseline.json"
-    
-    # Load existing baseline if available to preserve Generation metrics
-    if os.path.exists(baseline_path):
-        with open(baseline_path, "r") as f:
-            existing_baseline = json.load(f)
-            existing_baseline["retrieval"] = baseline_data["retrieval"]
-            baseline_data = existing_baseline
-            
-    with open(baseline_path, "w") as f:
-        json.dump(baseline_data, f, indent=2)
-    print(f"\nSaved retrieval baseline to {baseline_path}")
+    output = "eval/results/retrieval-latest.json"
+    baseline_data["commit"] = os.getenv("GITHUB_SHA")
+    baseline_data["scored"] = sum(bool(q.get("expected_chunks")) for q in dataset)
+    with open(output, "w") as f:
+        json.dump(baseline_data, f, indent=2, allow_nan=False)
+    print(f"Saved retrieval results to {output}")
+
 
 if __name__ == "__main__":
     evaluate_retrieval()

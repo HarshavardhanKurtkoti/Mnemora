@@ -6,26 +6,10 @@ from src.retrieval.embeddings import get_embedding_model
 from src.config.settings import settings
 
 class VectorStoreService:
-    def __init__(self):
+    def __init__(self, client=None):
+        self.client = client if client is not None else self._connect()
+        client = self.client
         self.embeddings = get_embedding_model()
-        
-        # Connect to Qdrant Cloud if URL is provided, otherwise fallback to memory
-        client = None
-        if settings.QDRANT_URL and settings.QDRANT_API_KEY:
-            try:
-                remote_client = QdrantClient(
-                    url=settings.QDRANT_URL,
-                    api_key=settings.QDRANT_API_KEY,
-                    timeout=4.0
-                )
-                # Verify connectivity
-                remote_client.get_collections()
-                client = remote_client
-            except Exception:
-                client = QdrantClient(":memory:")
-        else:
-            client = QdrantClient(":memory:")
-            
         # Ensure collection exists
         collection_name = "rag_documents"
         if not client.collection_exists(collection_name=collection_name):
@@ -52,3 +36,32 @@ class VectorStoreService:
     def search(self, query: str, top_k: int = None) -> List[Document]:
         k = top_k or settings.TOP_K_VECTOR
         return self.db.similarity_search(query, k=k)
+
+    @staticmethod
+    def _connect():
+        if settings.QDRANT_URL:
+            return QdrantClient(
+                url=settings.QDRANT_URL, api_key=settings.QDRANT_API_KEY, timeout=4
+            )
+        elif settings.production or settings.QDRANT_API_KEY:
+            raise RuntimeError("QDRANT_URL is required for persistent storage")
+        else:
+            return QdrantClient(":memory:")
+
+    def stored_documents(self):
+        """Read passages in batches without downloading embeddings."""
+        offset = None
+        while True:
+            points, offset = self.client.scroll(
+                collection_name="rag_documents", offset=offset, limit=128,
+                with_payload=True, with_vectors=False,
+            )
+            for point in points:
+                payload = point.payload or {}
+                if payload.get("page_content"):
+                    yield Document(
+                        page_content=payload["page_content"],
+                        metadata=payload.get("metadata") or {},
+                    )
+            if offset is None:
+                break

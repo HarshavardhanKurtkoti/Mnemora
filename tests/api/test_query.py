@@ -1,20 +1,15 @@
+import pytest
 from fastapi.testclient import TestClient
 from src.main import app
 from src.api.controllers.rag_controller import get_hybrid_search, get_reranker, get_generation
 
 client = TestClient(app)
 
-# Mock dependencies to avoid loading models and API keys during basic API tests
-def mock_hybrid_search():
-    pass
-def mock_reranker():
-    pass
-def mock_generation():
-    pass
+@pytest.fixture(autouse=True)
+def isolate_query_dependencies(monkeypatch):
+    for dependency in (get_hybrid_search, get_reranker, get_generation):
+        monkeypatch.setitem(app.dependency_overrides, dependency, lambda: None)
 
-app.dependency_overrides[get_hybrid_search] = mock_hybrid_search
-app.dependency_overrides[get_reranker] = mock_reranker
-app.dependency_overrides[get_generation] = mock_generation
 
 def test_empty_query():
     response = client.post("/api/v1/query", json={"query": "   "})

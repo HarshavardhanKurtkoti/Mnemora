@@ -1,30 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { 
-  Server, 
-  Database, 
-  Cpu, 
-  Zap, 
-  Layers, 
-  Activity, 
-  CheckCircle2, 
-  RefreshCw, 
-  Sliders, 
-  HardDrive, 
-  Clock, 
-  Terminal, 
-  ShieldCheck, 
-  FileText,
-  Workflow,
-  ArrowRight,
-  ExternalLink,
-  Info,
-  Check,
-  AlertTriangle,
-  Radio
-} from "lucide-react";
-import { fetchSystemDiagnostics, fetchHealthServices, fetchActivityFeed, API_BASE_URL } from "@/lib/api";
+import { Database, Cpu, Zap, Layers, Activity, RefreshCw, Sliders, HardDrive, Clock, Terminal, ShieldCheck, FileText, AlertTriangle } from "lucide-react";
+import { fetchSystemDiagnostics, API_BASE_URL } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 interface ServiceNode {
@@ -112,8 +90,8 @@ const DEFAULT_SERVICES: ServiceNode[] = [
 ];
 
 export default function SystemPage() {
-  const [diagnostics, setDiagnostics] = useState<any>(null);
-  const [activityFeed, setActivityFeed] = useState<any[]>([]);
+  const [diagnostics, setDiagnostics] = useState<{configuration: Record<string,string | number>; environment: string; uptime: string; server: {database_type: string}; stats: {chunks_stored: number}} | null>(null);
+
   const [isConnected, setIsConnected] = useState<boolean>(true);
   const [isRunningCheck, setIsRunningCheck] = useState(false);
   const [lastCheckTime, setLastCheckTime] = useState<string>("");
@@ -121,11 +99,7 @@ export default function SystemPage() {
 
   const loadData = async () => {
     try {
-      const [diagData, activityData] = await Promise.all([
-        fetchSystemDiagnostics().catch(() => null),
-        fetchActivityFeed(8).catch(() => [])
-      ]);
-
+      const diagData = await fetchSystemDiagnostics();
       if (diagData) {
         setDiagnostics(diagData);
         setIsConnected(true);
@@ -134,7 +108,7 @@ export default function SystemPage() {
         setIsConnected(false);
       }
 
-      setActivityFeed(activityData || []);
+
       setLastCheckTime(new Date().toLocaleTimeString());
     } catch (err) {
       console.error("Failed to load system diagnostics:", err);
@@ -143,13 +117,13 @@ export default function SystemPage() {
   };
 
   useEffect(() => {
-    loadData();
+    const initial = window.setTimeout(loadData, 0);
+    return () => { window.clearTimeout(initial); };
   }, []);
 
   const handleRunHealthCheck = async () => {
     setIsRunningCheck(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 600));
       await loadData();
     } finally {
       setIsRunningCheck(false);
@@ -268,13 +242,13 @@ export default function SystemPage() {
           </div>
         </div>
 
-        {/* Connected Service Dependency Topology Diagram & Node Inspector */}
+        {/* Reference architecture · illustrative timings Diagram & Node Inspector */}
         <div className="rounded-xl border border-border bg-[#091110] p-5 space-y-5 shadow-sm">
           <div className="flex items-center justify-between pb-3 border-b border-border/60">
             <div className="flex items-center gap-2">
               <Activity className="h-4 w-4 text-accent" />
               <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-foreground">
-                Connected Service Dependency Topology
+                Reference architecture · illustrative timings
               </h3>
             </div>
             <span className={cn(
@@ -285,7 +259,7 @@ export default function SystemPage() {
                 "h-2 w-2 rounded-full",
                 isConnected ? "bg-signal animate-pulse" : "bg-amber-400"
               )} />
-              {isConnected ? "7/7 Services Operational" : "Topology Reference (Backend Offline)"}
+              {isConnected ? "Illustrative topology · API connected" : "Topology Reference (Backend Offline)"}
             </span>
           </div>
 

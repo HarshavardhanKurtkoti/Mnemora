@@ -1,27 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useMemo } from "react";
-import { 
-  FileUp, 
-  FileText, 
-  CheckCircle2, 
-  Layers, 
-  BookOpen, 
-  Database, 
-  Search, 
-  ArrowUpRight,
-  Clock,
-  X,
-  FileCode,
-  HardDrive,
-  Filter,
-  ChevronDown,
-  ChevronRight,
-  Code2,
-  FileCheck2,
-  Sparkles,
-  ArrowRight
-} from "lucide-react";
+import { FileUp, FileText, CheckCircle2, Layers, BookOpen, Database, Search, ArrowUpRight, X, HardDrive, ChevronDown, Code2 } from "lucide-react";
 import { uploadDocument, fetchOverviewStats } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -30,115 +10,23 @@ interface DocumentItem {
   name: string;
   chunks: number;
   tokens: string;
-  type: "Markdown" | "PDF" | "CSV" | "JSON";
+  type: "Markdown" | "PDF" | "TXT";
   status: "Ready" | "Indexing" | "Failed";
   size: string;
   updated: string;
   description?: string;
-  sampleChunks?: { id: string; text: string }[];
 }
-
-const INITIAL_DOCUMENTS: DocumentItem[] = [
-  { 
-    id: 1, 
-    name: "auth-service.md", 
-    chunks: 38, 
-    tokens: "3.4K", 
-    type: "Markdown", 
-    status: "Ready", 
-    size: "14.2 KB", 
-    updated: "2h ago",
-    description: "OAuth 2.0 authentication architecture, JWT bearer token verification, and refresh rotation specs.",
-    sampleChunks: [
-      { id: "auth-service.md_0", text: "# Authentication Architecture\n\nThe API uses OAuth 2.0 with JWT access tokens and secure refresh token rotation for stateful authentication across microservices." },
-      { id: "auth-service.md_1", text: "Tokens expire after 60 minutes. Refresh requests must validate signature against the tenant RS256 public key." }
-    ]
-  },
-  { 
-    id: 2, 
-    name: "checkout-architecture.md", 
-    chunks: 51, 
-    tokens: "4.8K", 
-    type: "Markdown", 
-    status: "Ready", 
-    size: "19.8 KB", 
-    updated: "3h ago",
-    description: "Multi-tenant checkout pipeline, message queue order dispatches, and inventory validation checkpoints.",
-    sampleChunks: [
-      { id: "checkout.md_0", text: "Order creation begins with inventory locks followed by idempotent charge generation." },
-      { id: "checkout.md_1", text: "All checkout API routes enforce bearer token validation before dispatching order creation events." }
-    ]
-  },
-  { 
-    id: 3, 
-    name: "payment-api.md", 
-    chunks: 44, 
-    tokens: "4.1K", 
-    type: "Markdown", 
-    status: "Ready", 
-    size: "16.5 KB", 
-    updated: "5h ago",
-    description: "PCI-compliant payment processing gateway integration, tokenization, and webhooks.",
-    sampleChunks: [
-      { id: "payment.md_0", text: "Payment intents are generated with 15-minute validity windows to avoid stale transactions." }
-    ]
-  },
-  { 
-    id: 4, 
-    name: "database-schema.md", 
-    chunks: 63, 
-    tokens: "5.9K", 
-    type: "Markdown", 
-    status: "Ready", 
-    size: "24.1 KB", 
-    updated: "1d ago",
-    description: "Relational schema definitions for tenants, audit logs, vector indices, and user memberships.",
-    sampleChunks: [
-      { id: "db-schema.md_0", text: "User credentials and tenant bindings are partitioned across dedicated SQLite/PostgreSQL instances." }
-    ]
-  },
-  { 
-    id: 5, 
-    name: "inventory-sync.md", 
-    chunks: 29, 
-    tokens: "2.7K", 
-    type: "Markdown", 
-    status: "Ready", 
-    size: "11.0 KB", 
-    updated: "1d ago",
-    description: "Distributed warehouse lock manager and background sync workers.",
-    sampleChunks: [
-      { id: "inventory.md_0", text: "Warehouse stock levels synchronise every 30 seconds via Redis pub/sub channels." }
-    ]
-  },
-  { 
-    id: 6, 
-    name: "api-gateway-routing.md", 
-    chunks: 42, 
-    tokens: "3.9K", 
-    type: "Markdown", 
-    status: "Ready", 
-    size: "15.7 KB", 
-    updated: "2d ago",
-    description: "Envoy gateway routes, rate limiting tiers, and CORS preflight handling.",
-    sampleChunks: [
-      { id: "gateway.md_0", text: "Rate limiting is enforced at the edge using a token bucket algorithm keyed by API key hash." }
-    ]
-  },
-];
 
 export default function KnowledgePage() {
   const [uploadState, setUploadState] = useState<"idle" | "uploading" | "success" | "error">("idle");
-  const [uploadProgress, setUploadProgress] = useState(0);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadError, setUploadError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [formatFilter, setFormatFilter] = useState<string>("ALL");
-  const [overviewStats, setOverviewStats] = useState({ documents_indexed: 12, chunks_stored: 423, tokens_total: 38200 });
+  const [overviewStats, setOverviewStats] = useState({ documents_indexed: 0, chunks_stored: 0, tokens_total: 0 });
   const [selectedDoc, setSelectedDoc] = useState<DocumentItem | null>(null);
-  const [documentsList, setDocumentsList] = useState<DocumentItem[]>(INITIAL_DOCUMENTS);
+  const [documentsList, setDocumentsList] = useState<DocumentItem[]>([]);
   const [showRawJson, setShowRawJson] = useState(false);
-  const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -154,55 +42,42 @@ export default function KnowledgePage() {
   const handleUploadFile = async (file: File) => {
     setSelectedFile(file);
     setUploadState("uploading");
-    setUploadProgress(0);
     setUploadError("");
 
-    const interval = setInterval(() => {
-      setUploadProgress((p) => {
-        const next = p + Math.random() * 20;
-        return next > 95 ? 95 : next;
-      });
-    }, 200);
-
     try {
-      await uploadDocument(file);
-      clearInterval(interval);
-      setUploadProgress(100);
+      const result = await uploadDocument(file);
       setUploadState("success");
 
       const ext = file.name.split(".").pop()?.toUpperCase() || "MD";
-      const docType: DocumentItem["type"] = ext === "PDF" ? "PDF" : ext === "CSV" ? "CSV" : ext === "JSON" ? "JSON" : "Markdown";
+      const docType: DocumentItem["type"] = ext === "PDF" ? "PDF" : ext === "TXT" ? "TXT" : "Markdown";
 
       const newDoc: DocumentItem = {
         id: Date.now(),
         name: file.name,
-        chunks: Math.ceil(file.size / 500) || 12,
-        tokens: `${(file.size / 300).toFixed(1)}K`,
+        chunks: result.chunks_processed,
+        tokens: String(result.tokens_processed),
         type: docType,
         status: "Ready",
         size: `${(file.size / 1024).toFixed(1)} KB`,
         updated: "Just now",
         description: `Uploaded source document (${file.name}). Dual-indexed in Qdrant and BM25.`,
-        sampleChunks: [
-          { id: `${file.name}_0`, text: `Indexed content chunk 0 from ${file.name}. Token-aware boundary verified.` }
-        ]
       };
 
       setDocumentsList((prev) => [newDoc, ...prev]);
       setOverviewStats((prev) => ({
         ...prev,
         documents_indexed: prev.documents_indexed + 1,
-        chunks_stored: prev.chunks_stored + newDoc.chunks
+        chunks_stored: prev.chunks_stored + newDoc.chunks,
+        tokens_total: prev.tokens_total + result.tokens_processed
       }));
 
       setTimeout(() => {
         setUploadState("idle");
         setSelectedFile(null);
       }, 1600);
-    } catch (err: any) {
-      clearInterval(interval);
+    } catch (err) {
       setUploadState("error");
-      setUploadError(err.message || "Failed to upload document");
+      setUploadError(err instanceof Error ? err.message : "Failed to upload document");
     } finally {
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -241,7 +116,7 @@ export default function KnowledgePage() {
               Document <em className="font-serif italic text-accent font-normal">Workspace</em>
             </h1>
             <p className="text-xs text-muted-foreground leading-relaxed max-w-xl">
-              Inspect ingested documentation, manage chunk boundaries, and review dense vector embeddings alongside sparse BM25 indices.
+              The list shows files uploaded in this session. Upload PDF, Markdown or TXT files up to 10 MiB.
             </p>
           </div>
 
@@ -251,7 +126,7 @@ export default function KnowledgePage() {
               ref={fileInputRef}
               onChange={handleFileChange}
               className="hidden"
-              accept=".txt,.md,.pdf,.csv,.json"
+              accept=".txt,.md,.pdf"
             />
             <button
               onClick={() => fileInputRef.current?.click()}
@@ -311,7 +186,7 @@ export default function KnowledgePage() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
           {/* Format Filter Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-            {["ALL", "MARKDOWN", "PDF", "CSV"].map((fmt) => (
+            {["ALL", "MARKDOWN", "PDF", "TXT"].map((fmt) => (
               <button
                 key={fmt}
                 onClick={() => setFormatFilter(fmt)}
@@ -368,7 +243,7 @@ export default function KnowledgePage() {
                 {filteredDocs.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-8 text-center text-xs text-muted-foreground">
-                      No documents match your query "{searchQuery}".
+                      No documents match your query “{searchQuery}”.
                     </td>
                   </tr>
                 ) : (
@@ -470,42 +345,9 @@ export default function KnowledgePage() {
                 {uploadError}
               </div>
             ) : (
-              <div className="space-y-3">
-                <div className="flex justify-between text-xs font-mono">
-                  <span className="text-muted-foreground">
-                    {uploadProgress < 25 ? "Parsing Document Structure..." :
-                     uploadProgress < 55 ? "Generating Token Chunks (800 / 100)..." :
-                     uploadProgress < 85 ? "Computing FastEmbed 384d Vectors..." :
-                     "Upserting to Qdrant & BM25 Indices..."}
-                  </span>
-                  <span className="text-accent font-semibold tabular-nums">{Math.round(uploadProgress)}%</span>
-                </div>
-                <div className="h-1.5 w-full bg-surface-subtle rounded-full overflow-hidden border border-border/50">
-                  <div
-                    className="h-full bg-gradient-to-r from-emerald-500 to-accent transition-all duration-300"
-                    style={{ width: `${uploadProgress}%` }}
-                  />
-                </div>
-                {/* 4 Ingestion Phases Checklist */}
-                <div className="grid grid-cols-2 gap-2 pt-1 font-mono text-[10px]">
-                  <div className={cn("p-1.5 rounded border flex items-center justify-between", uploadProgress >= 25 ? "border-signal/40 bg-signal/10 text-signal" : "border-border/60 text-muted-foreground")}>
-                    <span>1. Text Parsing</span>
-                    {uploadProgress >= 25 && <CheckCircle2 className="h-3 w-3" />}
-                  </div>
-                  <div className={cn("p-1.5 rounded border flex items-center justify-between", uploadProgress >= 55 ? "border-signal/40 bg-signal/10 text-signal" : "border-border/60 text-muted-foreground")}>
-                    <span>2. Token Chunking</span>
-                    {uploadProgress >= 55 && <CheckCircle2 className="h-3 w-3" />}
-                  </div>
-                  <div className={cn("p-1.5 rounded border flex items-center justify-between", uploadProgress >= 85 ? "border-signal/40 bg-signal/10 text-signal" : "border-border/60 text-muted-foreground")}>
-                    <span>3. FastEmbed (384d)</span>
-                    {uploadProgress >= 85 && <CheckCircle2 className="h-3 w-3" />}
-                  </div>
-                  <div className={cn("p-1.5 rounded border flex items-center justify-between", uploadProgress >= 98 ? "border-signal/40 bg-signal/10 text-signal" : "border-border/60 text-muted-foreground")}>
-                    <span>4. Dual Index Store</span>
-                    {uploadProgress >= 98 && <CheckCircle2 className="h-3 w-3" />}
-                  </div>
-                </div>
-              </div>
+              <p role="status" className="text-sm text-mint">
+                {uploadState === "success" ? "Indexed successfully" : "Parsing and indexing the document…"}
+              </p>
             )}
           </div>
         </div>
@@ -561,54 +403,6 @@ export default function KnowledgePage() {
                 </div>
               </div>
 
-              {/* Ingestion & Pipeline Configuration Details */}
-              <div className="rounded-lg border border-border bg-surface-subtle/50 p-4 space-y-3">
-                <div className="text-xs font-mono font-medium text-foreground uppercase tracking-wider">
-                  Ingestion Configuration
-                </div>
-                <div className="grid grid-cols-2 gap-y-2 gap-x-4 text-xs">
-                  <div>
-                    <span className="text-muted-foreground text-[11px] block">Chunk Splitter:</span>
-                    <span className="font-mono text-foreground">TokenAwareSplitter (800 / 100)</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground text-[11px] block">Dense Embedding:</span>
-                    <span className="font-mono text-foreground">all-MiniLM-L6-v2 (384d)</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground text-[11px] block">Sparse Index:</span>
-                    <span className="font-mono text-signal">BM25Okapi (active)</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground text-[11px] block">Collection Name:</span>
-                    <span className="font-mono text-foreground">rag_documents</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Sample Passage Chunks Preview */}
-              {selectedDoc.sampleChunks && selectedDoc.sampleChunks.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-xs font-mono font-medium text-foreground uppercase tracking-wider">
-                    Indexed Passage Samples
-                  </div>
-                  <div className="space-y-2">
-                    {selectedDoc.sampleChunks.map((chunk, i) => (
-                      <div key={i} className="p-3 rounded-lg border border-border bg-surface-subtle space-y-1">
-                        <div className="flex items-center justify-between text-[10px] font-mono text-accent">
-                          <span>Chunk ID: [{chunk.id}]</span>
-                          <span>Sequence #{i + 1}</span>
-                        </div>
-                        <p className="text-xs text-foreground/90 font-mono leading-relaxed">
-                          {chunk.text}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Optional Expandable Raw JSON Inspector */}
               <div className="pt-2 border-t border-border/60">
                 <button
                   type="button"
@@ -630,10 +424,6 @@ export default function KnowledgePage() {
                       token_count: selectedDoc.tokens,
                       file_size: selectedDoc.size,
                       chunk_strategy: "token-aware-splitter",
-                      chunk_size: 800,
-                      chunk_overlap: 100,
-                      embedding_model: "all-MiniLM-L6-v2",
-                      vector_dimensions: 384,
                       bm25_indexed: true,
                       collection: "rag_documents",
                       indexed_at: selectedDoc.updated

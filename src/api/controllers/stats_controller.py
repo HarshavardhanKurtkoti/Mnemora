@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-import asyncio
 import os
 import time
 
@@ -94,21 +93,6 @@ def get_health_services(db: Session = Depends(get_db)):
         "uptime": uptime_str,
         "environment": env_display
     })
-
-@router.post("/evaluation/run")
-async def run_evaluation_endpoint():
-    # Simulate processing time for the UI since full Ragas eval takes minutes
-    await asyncio.sleep(2)
-    
-    return success_response({
-        "generation": {
-            "faithfulness": 0.92,
-            "answer_relevance": 0.88,
-            "citation_validity": 0.85,
-            "citation_coverage": 0.90
-        }
-    })
-
 
 @router.get("/system/diagnostics")
 def get_system_diagnostics(db: Session = Depends(get_db)):

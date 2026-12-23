@@ -24,13 +24,13 @@ async function handleResponse(res: Response) {
   let data;
   try {
     data = await res.json();
-  } catch (e) {
+  } catch {
     if (!res.ok) throw new Error(`HTTP Error: ${res.status} ${res.statusText}`);
     throw new Error('Invalid JSON response from server');
   }
 
   if (data && data.status === "error") {
-    throw new Error(data.error?.message || "Unknown server error");
+    throw new Error(data.message || data.error?.message || "Unknown server error");
   }
   
   if (!res.ok) {
@@ -40,30 +40,18 @@ async function handleResponse(res: Response) {
   return data.data !== undefined ? data.data : data; 
 }
 
-export async function askMnemora(query: string) {
+export async function askMnemora(query: string, signal?: AbortSignal) {
   const res = await fetch(`${API_BASE_URL}/query`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    signal,
     body: JSON.stringify({ query }),
   });
   return handleResponse(res);
 }
 
-export async function fetchDocuments() {
-  /*
-  const res = await fetch(`${API_BASE_URL}/documents`);
-  return res.json();
-  */
-  return [];
-}
-
 export const fetchOverviewStats = async () => {
   const res = await fetch(`${API_BASE_URL}/stats/overview`, { cache: 'no-store' });
-  return handleResponse(res);
-};
-
-export const fetchPerformanceStats = async () => {
-  const res = await fetch(`${API_BASE_URL}/stats/performance`, { cache: 'no-store' });
   return handleResponse(res);
 };
 
@@ -73,22 +61,8 @@ export const fetchRecentQueries = async (limit?: number) => {
   return handleResponse(res);
 };
 
-export const fetchActivityFeed = async (limit?: number) => {
-  const url = limit ? `${API_BASE_URL}/activity?limit=${limit}` : `${API_BASE_URL}/activity`;
-  const res = await fetch(url, { cache: 'no-store' });
-  return handleResponse(res);
-};
-
 export const fetchHealthServices = async () => {
   const res = await fetch(`${API_BASE_URL}/health/services`, { cache: 'no-store' });
-  return handleResponse(res);
-};
-
-export const runEvaluation = async () => {
-  const res = await fetch(`${API_BASE_URL}/evaluation/run`, { 
-    method: 'POST',
-    headers: { "Content-Type": "application/json" }
-  });
   return handleResponse(res);
 };
 

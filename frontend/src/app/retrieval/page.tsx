@@ -1,30 +1,8 @@
 "use client";
 
-import { Suspense, useState, useEffect, useMemo } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { 
-  Search, 
-  Layers, 
-  Database, 
-  Zap, 
-  ArrowRight, 
-  Clock, 
-  FileText, 
-  Activity, 
-  CheckCircle2, 
-  X, 
-  ArrowUpRight,
-  RefreshCw,
-  SlidersHorizontal,
-  ChevronRight,
-  TrendingUp,
-  TrendingDown,
-  Minus,
-  Sparkles,
-  ExternalLink,
-  Code2,
-  Workflow
-} from "lucide-react";
+import { Search, ArrowRight, Activity, RefreshCw, TrendingUp, TrendingDown } from "lucide-react";
 import { inspectRetrieval } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { PipelineProgress } from "@/components/pipeline-progress";
@@ -37,28 +15,8 @@ const SAMPLE_QUERIES = [
   "What is the retry policy for failed requests?"
 ];
 
-const MOCK_STRATEGIES = {
-  vector: [
-    { rank: 1, document: "auth-service.md", chunk_id: "auth-service.md_0", page: 1, score: 98.4, snippet: "The API uses OAuth 2.0 with JWT access tokens and secure refresh token rotation for stateful authentication across microservices.", content: "# Authentication Architecture\n\nThe API uses OAuth 2.0 with JWT access tokens and secure refresh token rotation for stateful authentication across microservices." },
-    { rank: 2, document: "checkout-architecture.md", chunk_id: "checkout.md_2", page: 2, score: 89.1, snippet: "All checkout API routes enforce bearer token validation before dispatching order creation events.", content: "All checkout API routes enforce bearer token validation before dispatching order creation events to the message broker." },
-    { rank: 3, document: "payment-api.md", chunk_id: "payment.md_1", page: 1, score: 81.7, snippet: "PCI-compliant payment processing tokens expire after 15 minutes of inactivity.", content: "PCI-compliant payment processing tokens expire after 15 minutes of inactivity to ensure maximum transaction safety." }
-  ],
-  bm25: [
-    { rank: 1, document: "auth-service.md", chunk_id: "auth-service.md_0", page: 1, score: 95.0, snippet: "The API uses OAuth 2.0 with JWT access tokens and secure refresh token rotation for stateful authentication across microservices.", content: "# Authentication Architecture\n\nThe API uses OAuth 2.0 with JWT access tokens and secure refresh token rotation for stateful authentication across microservices." },
-    { rank: 2, document: "database-schema.md", chunk_id: "db-schema.md_4", page: 1, score: 86.4, snippet: "User authentication records and credential hashes are indexed by tenant UUID and user ID.", content: "User authentication records and credential hashes are indexed by tenant UUID and user ID in the primary PostgreSQL cluster." },
-    { rank: 3, document: "checkout-architecture.md", chunk_id: "checkout.md_2", page: 2, score: 77.2, snippet: "All checkout API routes enforce bearer token validation before dispatching order creation events.", content: "All checkout API routes enforce bearer token validation before dispatching order creation events to the message broker." }
-  ],
-  hybrid: [
-    { rank: 1, document: "auth-service.md", chunk_id: "auth-service.md_0", page: 1, score: 0.0328, snippet: "The API uses OAuth 2.0 with JWT access tokens and secure refresh token rotation for stateful authentication across microservices.", content: "# Authentication Architecture\n\nThe API uses OAuth 2.0 with JWT access tokens and secure refresh token rotation for stateful authentication across microservices." },
-    { rank: 2, document: "checkout-architecture.md", chunk_id: "checkout.md_2", page: 2, score: 0.0315, snippet: "All checkout API routes enforce bearer token validation before dispatching order creation events.", content: "All checkout API routes enforce bearer token validation before dispatching order creation events to the message broker." },
-    { rank: 3, document: "database-schema.md", chunk_id: "db-schema.md_4", page: 1, score: 0.0159, snippet: "User authentication records and credential hashes are indexed by tenant UUID and user ID.", content: "User authentication records and credential hashes are indexed by tenant UUID and user ID in the primary PostgreSQL cluster." }
-  ],
-  reranked: [
-    { rank: 1, document: "auth-service.md", chunk_id: "auth-service.md_0", page: 1, score: 96.8, snippet: "The API uses OAuth 2.0 with JWT access tokens and secure refresh token rotation for stateful authentication across microservices.", content: "# Authentication Architecture\n\nThe API uses OAuth 2.0 with JWT access tokens and secure refresh token rotation for stateful authentication across microservices." },
-    { rank: 2, document: "checkout-architecture.md", chunk_id: "checkout.md_2", page: 2, score: 88.5, snippet: "All checkout API routes enforce bearer token validation before dispatching order creation events.", content: "All checkout API routes enforce bearer token validation before dispatching order creation events to the message broker." },
-    { rank: 3, document: "payment-api.md", chunk_id: "payment.md_1", page: 1, score: 62.4, snippet: "PCI-compliant payment processing tokens expire after 15 minutes of inactivity.", content: "PCI-compliant payment processing tokens expire after 15 minutes of inactivity to ensure maximum transaction safety." }
-  ]
-};
+type Passage = { chunk_id: string; score: number | null; document: string; content: string; snippet: string };
+type Inspection = {strategies: Record<StageKey, Passage[]>; timings: Record<string, number>};
 
 type StageKey = "vector" | "bm25" | "hybrid" | "reranked";
 
@@ -70,48 +28,33 @@ function RetrievalInspectorContent() {
   const [query, setQuery] = useState(initialQ);
   const [activeQuery, setActiveQuery] = useState(initialQ);
   const [isLoading, setIsLoading] = useState(false);
-  const [inspectData, setInspectData] = useState<any>(null);
+  const [inspectData, setInspectData] = useState<Inspection | null>(null);
   const [activeStage, setActiveStage] = useState<StageKey>("reranked");
-  const [selectedChunk, setSelectedChunk] = useState<any>(null);
+  const [selectedChunk, setSelectedChunk] = useState<Passage | null>(null);
 
+  const [failure, setFailure] = useState("");
   const runInspection = async (queryToRun: string) => {
-    if (!queryToRun.trim()) return;
     setIsLoading(true);
     setActiveQuery(queryToRun);
-
+    setFailure("");
+    setInspectData(null);
+    setSelectedChunk(null);
     try {
-      const data = await inspectRetrieval(queryToRun, 5);
-      if (data && data.strategies && Object.values(data.strategies).some((list: any) => list.length > 0)) {
-        setInspectData(data);
-        const initialList = data.strategies.reranked?.length > 0 ? data.strategies.reranked : data.strategies.hybrid;
-        if (initialList && initialList.length > 0) {
-          setSelectedChunk(initialList[0]);
-        }
-      } else {
-        setInspectData({
-          query: queryToRun,
-          timings: { vector_ms: 14.8, bm25_ms: 0.9, rrf_ms: 1.2, reranker_ms: 92.4, total_ms: 109.3 },
-          candidate_counts: { vector: 5, bm25: 5, hybrid: 8, reranked: 5 },
-          strategies: MOCK_STRATEGIES
-        });
-        setSelectedChunk(MOCK_STRATEGIES.reranked[0]);
-      }
-    } catch (err) {
-      setInspectData({
-        query: queryToRun,
-        timings: { vector_ms: 14.8, bm25_ms: 0.9, rrf_ms: 1.2, reranker_ms: 92.4, total_ms: 109.3 },
-        candidate_counts: { vector: 5, bm25: 5, hybrid: 8, reranked: 5 },
-        strategies: MOCK_STRATEGIES
-      });
-      setSelectedChunk(MOCK_STRATEGIES.reranked[0]);
+      const data: Inspection = await inspectRetrieval(queryToRun, 5);
+      setInspectData(data);
+      setActiveStage("reranked");
+      setSelectedChunk(data.strategies.reranked[0] ?? null);
+    } catch {
+      setFailure("Could not load the trace. Check the API and try again.");
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    runInspection(initialQ);
-  }, []);
+    const initial = window.setTimeout(() => runInspection(initialQ), 0);
+    return () => window.clearTimeout(initial);
+  }, [initialQ]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,16 +62,14 @@ function RetrievalInspectorContent() {
     runInspection(query);
   };
 
-  const currentStrategies = inspectData?.strategies || MOCK_STRATEGIES;
-  const currentTimings = inspectData?.timings || { vector_ms: 14.8, bm25_ms: 0.9, rrf_ms: 1.2, reranker_ms: 92.4, total_ms: 109.3 };
+  const currentStrategies = inspectData?.strategies ?? {vector: [], bm25: [], hybrid: [], reranked: []};
+  const currentTimings = inspectData?.timings ?? {};
 
   // When active stage changes, select first chunk of that stage
   const handleStageSelect = (stage: StageKey) => {
     setActiveStage(stage);
     const list = currentStrategies[stage] || [];
-    if (list.length > 0) {
-      setSelectedChunk(list[0]);
-    }
+    setSelectedChunk(list[0] ?? null);
   };
 
   const candidates = currentStrategies[activeStage] || [];
@@ -207,6 +148,8 @@ function RetrievalInspectorContent() {
         {/* Live Multi-Stage Pipeline Progress Tracker */}
         <PipelineProgress isActive={isLoading} query={query} mode="inspect" />
 
+        {failure && <p role="alert" className="text-destructive">{failure}</p>}
+        {inspectData && <>
         {/* Interactive Systems in Motion Architecture Pipeline Graph */}
         <div className="rounded-xl border border-border bg-[#091110] p-5 space-y-4 shadow-sm">
           <div className="flex items-center justify-between pb-3 border-b border-border/60">
@@ -236,7 +179,7 @@ function RetrievalInspectorContent() {
                 </div>
               </div>
               <p className="text-[11px] font-mono text-muted-foreground/80 truncate">
-                "{activeQuery}"
+                “{activeQuery}”
               </p>
             </div>
 
@@ -261,7 +204,7 @@ function RetrievalInspectorContent() {
                 </div>
               </div>
               <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground">
-                <span>{currentStrategies.vector?.length || 5} candidates</span>
+                <span>{currentStrategies.vector.length} candidates</span>
                 <span className="text-accent">Cosine</span>
               </div>
             </button>
@@ -287,7 +230,7 @@ function RetrievalInspectorContent() {
                 </div>
               </div>
               <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground">
-                <span>{currentStrategies.bm25?.length || 5} candidates</span>
+                <span>{currentStrategies.bm25.length} candidates</span>
                 <span className="text-signal">Lexical</span>
               </div>
             </button>
@@ -313,7 +256,7 @@ function RetrievalInspectorContent() {
                 </div>
               </div>
               <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground">
-                <span>{currentStrategies.hybrid?.length || 8} fused</span>
+                <span>{currentStrategies.hybrid.length} fused</span>
                 <span>k = 60</span>
               </div>
             </button>
@@ -339,7 +282,7 @@ function RetrievalInspectorContent() {
                 </div>
               </div>
               <div className="flex items-center justify-between text-[11px] font-mono text-accent">
-                <span>{currentStrategies.reranked?.length || 5} selected</span>
+                <span>{currentStrategies.reranked.length} selected</span>
                 <span>Shortlist</span>
               </div>
             </button>
@@ -382,11 +325,11 @@ function RetrievalInspectorContent() {
             
             {/* Left Column: Candidates List (7 cols) */}
             <div className="lg:col-span-7 space-y-2.5">
-              {candidates.map((cand: any, idx: number) => {
+              {candidates.map((cand: Passage, idx: number) => {
                 const isSelected = selectedChunk?.chunk_id === cand.chunk_id;
                 
                 // Calculate illustrative rank shift for reranked stage
-                const rrfRank = currentStrategies.hybrid?.findIndex((h: any) => h.chunk_id === cand.chunk_id) ?? -1;
+                const rrfRank = currentStrategies.hybrid?.findIndex((h: Passage) => h.chunk_id === cand.chunk_id) ?? -1;
                 const rankShift = activeStage === "reranked" && rrfRank !== -1 ? (rrfRank + 1) - (idx + 1) : 0;
 
                 return (
@@ -428,7 +371,7 @@ function RetrievalInspectorContent() {
                         )}
 
                         <span className="text-xs font-mono font-medium text-foreground px-2 py-0.5 rounded bg-surface-subtle border border-border tabular-nums">
-                          {typeof cand.score === "number" ? cand.score.toFixed(3) : cand.score}
+                          {typeof cand.score === "number" ? cand.score.toFixed(3) : "—"}
                         </span>
                       </div>
                     </div>
@@ -456,7 +399,7 @@ function RetrievalInspectorContent() {
                     </div>
 
                     <span className="text-xs font-mono px-2 py-0.5 rounded bg-accent/15 border border-accent/30 text-accent font-medium">
-                      Score: {typeof selectedChunk.score === "number" ? selectedChunk.score.toFixed(3) : selectedChunk.score}
+                      Score: {typeof selectedChunk.score === "number" ? selectedChunk.score.toFixed(3) : "—"}
                     </span>
                   </div>
 
@@ -506,6 +449,7 @@ function RetrievalInspectorContent() {
           </div>
         </div>
 
+        </>}
       </div>
     </div>
   );

@@ -44,6 +44,8 @@ class GenerationService:
                 temperature=0.0
             ).with_structured_output(LLMResponse)
         else:
+            if settings.production:
+                raise RuntimeError("Configure a supported LLM provider and key")
             logger.info("Using MockLLM because required API key is missing or LLM_PROVIDER is local.")
             self.llm = MockLLM()
             

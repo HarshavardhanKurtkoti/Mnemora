@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import logging
 
 from src.config.settings import settings
+from sqlalchemy import text
 from src.config.database import engine, Base
 from src.api import models
 from src.api.controllers import rag_controller, stats_controller, metrics_controller
@@ -38,7 +39,7 @@ app.add_middleware(
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     logger.error(f"Unhandled exception: {str(exc)}", exc_info=True)
-    return error_response(message=str(exc), status_code=500)
+    return error_response(message="Internal server error", status_code=500)
 
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException):
@@ -54,6 +55,23 @@ app.include_router(metrics_controller.router)  # Root /metrics
 def health_check():
     from src.api.utils.response import success_response
     return success_response({"status": "healthy"})
+
+@app.get("/ready")
+def readiness():
+    """Check storage on demand. The cheap /health probe never touches storage."""
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+        store = rag_controller.get_vector_store()
+        store.client.get_collection("rag_documents")
+        if settings.production:
+            rag_controller.get_generation()
+    except Exception:
+        logger.warning("Readiness check failed", exc_info=True)
+        return error_response("Service unavailable", status_code=503)
+    from src.api.utils.response import success_response
+    return success_response({"status": "ready"})
+
 
 if __name__ == "__main__":
     import uvicorn
