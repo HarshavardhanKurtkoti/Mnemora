@@ -15,11 +15,8 @@ class MockLLM:
         self.call_count = 0
         
     def invoke(self, prompt):
-        if self.call_count < len(self.responses):
-            resp = self.responses[self.call_count]
-            self.call_count += 1
-            return resp
-        return self.responses[-1]
+        self.call_count += 1
+        return self.responses[min(self.call_count, len(self.responses)) - 1]
 
 def get_dummy_service(mock_llm=None):
     original_provider = settings.LLM_PROVIDER
@@ -85,3 +82,31 @@ def test_fabricated_citation_retry_success():
     assert len(res["citations"]) == 1
     assert res["citations"][0]["chunk_id"] == "c1"
     assert mock.call_count == 2
+
+
+def test_answer_without_citations_is_retried_then_withheld():
+    mock = MockLLM([LLMResponse(answer="Unverified claim", citations=[])])
+    doc = Document(page_content="Evidence", metadata={"chunk_id": "c1"})
+    result = get_dummy_service(mock).generate_answer("Question?", [doc])
+    assert mock.call_count == 2
+    assert result["abstained"] and result["reason"] == "invalid_response"
+    assert "Unverified claim" not in result["answer"]
+
+
+def test_prompt_abstention_matches_response_contract():
+    from src.generation.llm import ABSTENTION
+
+    mock = MockLLM([LLMResponse(answer=ABSTENTION, citations=[])])
+    service = get_dummy_service(mock)
+    service._load_prompts()
+    assert ABSTENTION in service.prompt_template
+    result = service.generate_answer("Unrelated?", [Document(page_content="A")])
+    assert mock.call_count == 1
+    assert result["abstained"] and result["reason"] == "model_abstained"
+
+
+def test_citations_are_unique_and_substring_does_not_force_abstention():
+    mock = MockLLM([LLMResponse(answer="The error says insufficient information.", citations=["x", "x"])])
+    doc = Document(page_content="Evidence", metadata={"chunk_id": "x"})
+    result = get_dummy_service(mock).generate_answer("What error?", [doc])
+    assert not result["abstained"] and len(result["citations"]) == 1

@@ -181,6 +181,8 @@ def query_events(request, background_tasks, hybrid_search, reranker, generation,
     
     yield {"type": "result", "data": {
         "answer": answer_text,
+        "abstained": response.get("abstained", False),
+        "reason": response.get("reason"),
         "citations": citations,
         "retrieval": stats,
         "performance": performance_metrics

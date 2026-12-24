@@ -77,13 +77,21 @@ The Knowledge page submits a multipart `file` to `POST /api/v1/ingest/jobs` and 
 
 ## Retrieval experiment
 
-Two local runs on 12 synthetic documents scored 50 of 60 questions. The other 10 have no expected evidence. The loader now preserves Markdown headings and the evaluator verifies that every expected chunk ID exists. Scores matched across both runs. Latency below is from the second run and excludes generation.
+The same 12 synthetic Markdown documents and 50 answerable queries were evaluated before and after adding punctuation-aware keyword matching and Markdown heading terms to BM25. The other 10 questions assess evidence rejection separately. Expected passage IDs and questions stayed fixed. The answer references are draft summaries of the synthetic corpus, independent of the deployed product.
 
-| Approach | Recall@5 | MRR@10 | P95 ms |
-| --- | ---: | ---: | ---: |
-| Vector | 0.933 | 0.866 | 28.1 |
-| BM25 | 0.707 | 0.648 | 0.3 |
-| Hybrid RRF | 0.887 | 0.752 | 28.3 |
-| Hybrid + reranker | 0.957 | 0.899 | 228.3 |
+| Method | Recall@5 before | Recall@5 after | MRR@10 before | MRR@10 after |
+| --- | ---: | ---: | ---: | ---: |
+| Vector | 0.933 | 0.933 | 0.866 | 0.866 |
+| BM25 | 0.707 | 0.923 | 0.648 | 0.852 |
+| Hybrid RRF | 0.887 | 0.923 | 0.752 | 0.873 |
+| Hybrid + reranker | 0.957 | 0.957 | 0.899 | 0.899 |
 
-The previous CI experiment is linked from the Evaluation tab. The indexed passages changed, so these results do not establish an equivalent improvement on unseen data or measure answer quality.
+The keyword change improved the first retrieval stage. The final reranked scores held steady. Hybrid Recall@10 slipped from 0.980 to 0.970. These experiments use a small development dataset. Test on independent documents before drawing conclusions about generalization or answer accuracy.
+
+Run `LLM_PROVIDER=local python eval/retrieval_eval.py --check` to reproduce the checks used by CI. The report includes category scores, retrieval latency and per-question top reranker scores. The checks require all 60 cases, BM25 Recall@5 of at least 0.90 and MRR@10 of at least 0.82, plus reranked Recall@5 of at least 0.94 and MRR@10 of at least 0.87. These tolerances apply to this benchmark only.
+
+An experimental minimum raw cross-encoder score of zero rejected all 10 unsupported queries but also rejected 18 of 50 answerable queries. The evaluator records those IDs. The API leaves the cutoff disabled.
+
+## Answer validation
+
+The query result includes `abstained` and `reason` in both JSON and streaming modes. A missing context returns `no_passages`. An explicit refusal returns `model_abstained`. An empty answer, missing citations or unknown passage IDs triggers one retry, then `invalid_response`. Generation evaluation counts invalid responses separately from correct refusals. Passage ID validation cannot establish whether every claim follows from the cited passage.

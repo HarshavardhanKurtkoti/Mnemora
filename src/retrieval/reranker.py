@@ -21,23 +21,11 @@ class ReRankerService:
             return []
             
         k = top_k or settings.FINAL_TOP_K_AFTER_RERANK
-        
-        # Extract documents text
-        docs_text = [doc.page_content for doc in documents]
-        
-        # Compute scores using fastembed rerank (returns a generator yielding lists of scores)
-        # We only have one query, so we get the first list of scores
-        results = list(self.model.rerank(query, docs_text))
-        
-        # Combine docs and scores
-        scored_docs = list(zip(documents, results))
-        
-        # Sort by score descending
-        scored_docs.sort(key=lambda x: x[1], reverse=True)
-        
-        # Add the cross_encoder score to metadata for debugging/auditing
-        for doc, score in scored_docs:
-            doc.metadata["relevance_score"] = float(score)
-            
-        # Return top K
-        return [doc for doc, score in scored_docs[:k]]
+
+        scores = self.model.rerank(query, [doc.page_content for doc in documents])
+        ranked = sorted(zip(documents, scores, strict=True), key=lambda pair: pair[1], reverse=True)
+        # The BM25 snapshot is shared by simultaneous requests. Scores belong to one query.
+        return [
+            doc.model_copy(update={"metadata": {**doc.metadata, "relevance_score": float(score)}})
+            for doc, score in ranked[:k]
+        ]

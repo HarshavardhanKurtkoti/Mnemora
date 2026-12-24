@@ -1,9 +1,19 @@
+import re
 from threading import Lock
 
 from langchain_core.documents import Document
 from rank_bm25 import BM25Okapi
 
 from src.config.settings import settings
+
+
+def tokenize(text: str) -> list[str]:
+    return re.findall(r"\w+", text.casefold())
+
+
+def keywords(doc: Document) -> list[str]:
+    headings = [str(value) for key, value in doc.metadata.items() if key.startswith("Header ")]
+    return tokenize(" ".join([*headings, doc.page_content]))
 
 
 class BM25SearchService:
@@ -19,7 +29,7 @@ class BM25SearchService:
             return
         with self._lock:
             combined = self._snapshot[0] + documents
-            tokens = [doc.page_content.lower().split(" ") for doc in combined]
+            tokens = [keywords(doc) for doc in combined]
             # Publish the scorer and matching documents together for concurrent readers.
             catalog = {}
             for doc in combined:
@@ -31,7 +41,7 @@ class BM25SearchService:
                 })
                 item["chunks"] += 1
                 item["tokens"] += meta.get("token_count", 0)
-            self._snapshot = (combined, BM25Okapi(tokens), catalog)
+            self._snapshot = (combined, BM25Okapi(tokens) if any(tokens) else None, catalog)
 
     def catalog(self):
         return list(self._snapshot[2].values())
@@ -55,6 +65,7 @@ class BM25SearchService:
 
     def search(self, query: str, top_k: int | None = None) -> list[Document]:
         documents, scorer, _ = self._snapshot
-        if scorer is None:
+        terms = tokenize(query)
+        if scorer is None or not terms:
             return []
-        return scorer.get_top_n(query.lower().split(" "), documents, n=top_k or settings.TOP_K_BM25)
+        return scorer.get_top_n(terms, documents, n=top_k or settings.TOP_K_BM25)

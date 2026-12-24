@@ -50,6 +50,7 @@ def run_evaluation():
         "total_answerable": 0,
         "no_answer_correct": 0,
         "no_answer_false": 0,
+        "no_answer_invalid": 0,
         "total_no_answer": 0
     }
     
@@ -83,7 +84,9 @@ def run_evaluation():
                 custom_metrics["responses_with_citations"] += 1
         else:
             custom_metrics["total_no_answer"] += 1
-            if "insufficient information" in answer.lower():
+            if response["reason"] == "invalid_response":
+                custom_metrics["no_answer_invalid"] += 1
+            elif response["abstained"]:
                 custom_metrics["no_answer_correct"] += 1
             else:
                 custom_metrics["no_answer_false"] += 1
@@ -134,6 +137,7 @@ def run_evaluation():
         "citation_validity": citation_validity,
         "citation_coverage": citation_coverage,
         "no_answer_accuracy": no_answer_accuracy,
+        "no_answer_invalid_count": custom_metrics["no_answer_invalid"],
         "false_answer_rate": false_answer_rate
     }
     

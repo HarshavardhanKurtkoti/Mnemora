@@ -9,6 +9,13 @@ from src.config.settings import settings
 
 logger = logging.getLogger(__name__)
 
+ABSTENTION = "Insufficient information to answer the question based on the provided documents."
+
+
+def abstain(reason):
+    return {"answer": ABSTENTION, "citations": [], "abstained": True, "reason": reason}
+
+
 class LLMResponse(BaseModel):
     answer: str = Field(description="The answer to the user's question.")
     citations: List[str] = Field(description="List of exact chunk IDs used as evidence.")
@@ -68,11 +75,8 @@ class GenerationService:
 
     def generate_answer(self, question: str, retrieved_docs: List[Document]) -> Dict[str, Any]:
         if not retrieved_docs:
-            return {
-                "answer": "Insufficient information to answer the question based on the provided documents.",
-                "citations": []
-            }
-            
+            return abstain("no_passages")
+
         context_str = self.format_context(retrieved_docs)
         valid_chunk_ids = {doc.metadata.get("chunk_id") for doc in retrieved_docs if doc.metadata.get("chunk_id")}
         
@@ -86,35 +90,26 @@ class GenerationService:
                 # Call LLM
                 response: LLMResponse = self.llm.invoke(formatted_prompt)
                 
-                # If LLM claims insufficient evidence (which we instruct it to do)
-                if "insufficient information" in response.answer.lower():
-                    return {
-                        "answer": response.answer,
-                        "citations": []
-                    }
-                
-                # Validate citations
-                invalid_citations = [c for c in response.citations if c not in valid_chunk_ids]
-                
-                if invalid_citations:
-                    if attempt < max_retries:
-                        logger.warning(f"Invalid citations detected: {invalid_citations}. Retrying...")
-                        # Append a strong warning to the prompt for the retry
-                        formatted_prompt += f"\n\nWARNING: In your previous attempt, you cited invalid CHUNK_IDs: {invalid_citations}. You MUST only use the CHUNK_IDs provided in the context."
-                        continue
-                    else:
-                        logger.error(f"Failed to generate valid citations after {max_retries} retries.")
-                        return {
-                            "answer": "Insufficient information to answer the question based on the provided documents.",
-                            "citations": []
-                        }
-                
+                answer = response.answer.strip()
+                if answer.casefold().rstrip(".") in {ABSTENTION.casefold().rstrip("."), "insufficient information"}:
+                    return abstain("model_abstained")
+
+                ids = list(dict.fromkeys(response.citations))
+                if not answer or not ids or not valid_chunk_ids.issuperset(ids):
+                    if attempt == max_retries:
+                        return abstain("invalid_response")
+                    formatted_prompt += (
+                        "\nProvide a nonempty answer with at least one exact CHUNK_ID from the context "
+                        "or use the specified insufficient information response."
+                    )
+                    continue
+
                 # All citations are valid
                 # Map chunk_ids back to document metadata
                 doc_lookup = {doc.metadata.get("chunk_id"): doc for doc in retrieved_docs}
                 
                 valid_sources = []
-                for cid in response.citations:
+                for cid in ids:
                     doc = doc_lookup.get(cid)
                     if doc:
                         valid_sources.append({
@@ -126,7 +121,9 @@ class GenerationService:
                         })
                         
                 return {
-                    "answer": response.answer,
+                    "answer": answer,
+                    "abstained": False,
+                    "reason": None,
                     "citations": valid_sources
                 }
             except Exception as e:
@@ -134,7 +131,4 @@ class GenerationService:
                 if attempt == max_retries:
                     raise
                     
-        return {
-            "answer": "I couldn't find sufficient information in the provided documents to answer this question.",
-            "citations": []
-        }
+        return abstain("invalid_response")
