@@ -184,3 +184,49 @@ def test_shared_query_limit_is_workspace_scoped(api, monkeypatch):
     blocked = api.post("/api/v1/retrieval/inspect", headers=bearer("view"))
     assert blocked.status_code == 429 and int(blocked.headers["retry-after"]) > 0
     assert api.post("/api/v1/query", headers=bearer("b")).status_code == 422
+
+
+def test_followup_uses_explicit_questions_only(api, monkeypatch):
+    import json
+
+    headers = bearer("view")
+    for key, content in [("a", b"alpha policy"), ("b", b"beta policy")]:
+        assert api.post("/api/v1/ingest/file", headers=bearer(key),
+                        files={"file": ("policy.txt", content)}).status_code == 200
+    generation = Mock()
+    generation.generate_answer.return_value = {"answer": "Test", "citations": []}
+    monkeypatch.setitem(app.dependency_overrides, rag.get_generation, lambda: generation)
+    index = rag.collection_index("rag_ws_alpha")
+    search = Mock(wraps=index.search_with_counts)
+    monkeypatch.setattr(index, "search_with_counts", search)
+    prior = ["What are the plans?", "What about enterprise?"]
+    current = "What is the limit?"
+    body = {"query": current, "previous_questions": prior, "stream": True}
+    response = api.post("/api/v1/query", headers=headers, json=body)
+    data = json.loads(response.text.splitlines()[-1])["data"]
+    expanded = " ".join([*prior, current])
+    search.assert_called_once_with(expanded)
+    assert data["retrieval"]["search_text"] == expanded
+    assert data["retrieval"]["context_turns"] == 2
+    question, docs = generation.generate_answer.call_args.args
+    assert json.loads(question.split("\n", 1)[1]) == {"prior_questions": prior, "current_question": current}
+    assert [d.page_content for d in docs] == ["alpha policy"]
+    history = api.get("/api/v1/queries/recent", headers=headers).json()["data"]
+    assert [item["query_text"] for item in history] == [current]
+    for key in ("a", "b"):
+        result = api.post("/api/v1/query", headers=bearer(key), json={"query": current}).json()["data"]
+        assert result["retrieval"]["context_turns"] == 0
+        assert generation.generate_answer.call_args.args[0] == current
+
+
+@pytest.mark.parametrize("previous", [[" "], ["a", "b", "c"], ["a" * 321], [{"role": "assistant"}]])
+def test_invalid_followup_context(api, previous):
+    res = api.post("/api/v1/query", headers=bearer("a"),
+                   json={"query": "What next?", "previous_questions": previous})
+    assert res.status_code == 422
+
+
+def test_followup_length_budget():
+    assert len(rag.QueryRequest(query="q" * 4094, previous_questions=[" x "]).search_text) == 4096
+    with pytest.raises(ValidationError):
+        rag.QueryRequest(query="q" * 4095, previous_questions=["x"])

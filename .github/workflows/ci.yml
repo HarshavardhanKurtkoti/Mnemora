@@ -75,12 +75,15 @@ jobs:
     - name: Run Deterministic Retrieval Evaluation
       run: |
         LLM_PROVIDER=local python eval/retrieval_eval.py --check
+        LLM_PROVIDER=local python -m eval.followups
 
     - uses: actions/upload-artifact@v4
       if: always()
       with:
         name: retrieval-${{ github.sha }}
-        path: eval/results/retrieval-latest.json
+        path: |
+          eval/results/retrieval-latest.json
+          eval/results/followups-latest.json
         if-no-files-found: error
 
   ragas-eval:

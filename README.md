@@ -67,6 +67,24 @@ The Knowledge page submits a multipart `file` to `POST /api/v1/ingest/jobs` and 
 - Each workspace shares a rolling minute budget across both query routes (60) and both upload routes (12). HTTP 429 includes `Retry-After` for rate limits. Counters reset on restart. Configure `QUERY_LIMIT_PER_MINUTE` and `UPLOAD_LIMIT_PER_MINUTE` to fit provider quotas.
 - With `REDIS_URL` configured, query vectors are cached for `EMBEDDING_CACHE_SECONDS` (default 300, zero disables). Keys hash the collection, model identity and query. Treat vectors as sensitive. Redis connection errors fall back to direct embedding. Search always reads current passages.
 
+## Follow-up questions
+
+Choose **Ask a follow-up** below an answer to carry up to two previous questions into a search. Review them above the input, then use **Remove context** to keep your draft and search independently. **New Search** starts a fresh turn. Reloading or locking the tab clears the in-memory links. Each submitted question still appears separately in shared workspace history.
+
+API clients can send this body to `POST /api/v1/query` in either JSON or streaming mode.
+
+```json
+{
+  "query": "What is the rate limit?",
+  "previous_questions": ["How does authentication work?"],
+  "stream": true
+}
+```
+
+Previous questions are optional, oldest first, up to 320 characters each. Combined search text including spaces is limited to 4,096 characters. Retrieval and reranking use that combined text. The response includes `retrieval.search_text` and `retrieval.context_turns`. The generation prompt separates previous questions from the current one. Prior answers and shared SQL history are excluded. Configured embedding and generation providers receive the supplied context. Follow-ups skip legacy external query telemetry.
+
+Run `LLM_PROVIDER=local python -m eval.followups` to compare standalone and contextual searches over 12 synthetic pairs. Both runs found the target passage in the first five results for all 12. Including the prior question moved two passages from third to first, raising MRR@5 from 0.889 to 1.000. This small diagnostic evaluates passage ranking only. It does not measure generated answer quality, topic changes or production traffic.
+
 ## Deployment boundaries
 
 - Use one API worker. Set `APP_ENV=production`, a PostgreSQL `DATABASE_URL`, `QDRANT_URL`, the relevant Qdrant key, and `LLM_PROVIDER` plus its API key. Production rejects accidental SQLite, in-memory Qdrant and mock generation. Render is detected automatically.

@@ -1,3 +1,5 @@
+import { forgetQuestions } from "./question";
+
 // API client for FastAPI Backend
 function getApiBaseUrl(): string {
   const envUrl = process.env.NEXT_PUBLIC_API_URL;
@@ -24,6 +26,7 @@ export type Workspace = { workspace: string; role: "viewer" | "editor"; authenti
 let workspaceKey = "";
 
 export function endSession() {
+  forgetQuestions();
   workspaceKey = "";
   window.location.replace("/ask");
 }
@@ -72,12 +75,12 @@ async function handleResponse(res: Response) {
   return data.data !== undefined ? data.data : data; 
 }
 
-export async function askMnemora(query: string, signal: AbortSignal, onStage: (stage: string) => void) {
+export async function askMnemora(query: string, signal: AbortSignal, onStage: (stage: string) => void, previous: string[]) {
   const res = await request(`${API_BASE_URL}/query`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     signal,
-    body: JSON.stringify({ query, stream: true }),
+    body: JSON.stringify({ query, stream: true, previous_questions: previous }),
   });
   if (!res.ok || !res.body || !res.headers.get("content-type")?.includes("application/x-ndjson")) {
     return handleResponse(res);

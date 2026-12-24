@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useState, useEffect, useRef } from "react";
-import { questionRoute, readQuestion } from "@/lib/question";
+import { questionRoute, readTurn } from "@/lib/question";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, FileText, Layers, Clock, Activity, ShieldCheck, Sparkles, Workflow, Copy, Check, RotateCcw, AlertCircle } from "lucide-react";
 import { fetchOverviewStats, fetchRecentQueries, askMnemora } from "@/lib/api";
@@ -10,7 +10,7 @@ import { PipelineProgress } from "@/components/pipeline-progress";
 
 type Citation = { chunk_id: string; document: string; score?: number; content?: string; text?: string; snippet?: string };
 type Timing = { total_ms: number; retrieval_ms: number; generation_ms: number };
-type Answer = { answer: string; citations: Citation[]; strategy?: string; performance?: Timing; timings?: Timing };
+type Answer = { answer: string; abstained?: boolean; retrieval?: { search_text?: string }; citations: Citation[]; strategy?: string; performance?: Timing; timings?: Timing };
 type RecentQuery = { query_text: string; strategy_type: string; latency_ms: number };
 
 const SUGGESTED_QUESTIONS = [
@@ -68,14 +68,20 @@ const DEMO_FALLBACK_ANSWER = {
   strategy: "Hybrid RRF + Cross-Encoder"
 };
 
+const emptyHistory: string[] = [];
+
 function AskPageContent() {
   const searchParams = useSearchParams();
-  const urlQuery = readQuestion(searchParams.get("ref"));
+  const ref = searchParams.get("ref");
+  const turn = readTurn(ref);
 
-  return <AskWorkspace key={urlQuery} urlQuery={urlQuery} />;
+  return <AskWorkspace key={ref} urlQuery={turn?.question ?? null} previous={turn?.previous ?? emptyHistory} />;
 }
 
-function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
+function AskWorkspace({urlQuery, previous}: {urlQuery: string | null; previous: string[]}) {
+  const [following, setFollowing] = useState(false);
+  const context = following && urlQuery ? [...previous, urlQuery].slice(-2) : emptyHistory;
+  const maxLength = 4096 - context.reduce((size, text) => size + text.length + 1, 0);
   const router = useRouter();
   const [query, setQuery] = useState(urlQuery ?? "");
   const [isSearching, setIsSearching] = useState(Boolean(urlQuery));
@@ -105,7 +111,7 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
     const controller = new AbortController();
     askMnemora(urlQuery, controller.signal, name => {
       if (!controller.signal.aborted) setStage(name);
-    })
+    }, previous)
       .then((result: Answer) => {
         if (controller.signal.aborted) return;
         setAnswerData(result);
@@ -119,7 +125,7 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
         if (!controller.signal.aborted) setIsSearching(false);
       });
     return () => controller.abort();
-  }, [urlQuery, attempt]);
+  }, [urlQuery, attempt, previous]);
 
   const retry = () => {
     setIsSearching(true);
@@ -132,9 +138,9 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
 
   const handleSearch = (queryText?: string) => {
     const q = (queryText || query).trim();
-    if (!q) return;
-    if (q === urlQuery) return retry();
-    router.push(questionRoute("/ask", q));
+    if (!q || isSearching || q.length > maxLength) return;
+    if (!following && q === urlQuery) return retry();
+    router.push(questionRoute("/ask", q, context));
   };
 
   const loadDemoAnswer = () => {
@@ -142,6 +148,15 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
     setAnswerData(DEMO_FALLBACK_ANSWER);
     setSelectedCitation(DEMO_FALLBACK_ANSWER.citations[0]);
     setQuery(DEMO_FALLBACK_ANSWER.query);
+  };
+
+  const inspectedQuery = answerData?.retrieval?.search_text ?? [...previous, urlQuery ?? query].join(" ");
+
+  const startFollowup = () => {
+    setFollowing(true);
+    setQuery("");
+    inputRef.current?.focus();
+    inputRef.current?.scrollIntoView({ block: "center" });
   };
 
   const copyToClipboard = () => {
@@ -189,7 +204,7 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
                 New Search
               </button>
               <button
-                onClick={() => router.push(questionRoute("/retrieval", urlQuery))}
+                onClick={() => router.push(questionRoute("/retrieval", inspectedQuery))}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono text-accent hover:text-accent/90 border border-accent/30 rounded bg-accent/5 hover:bg-accent/10 transition-colors"
               >
                 <span>Inspect Pipeline</span>
@@ -225,8 +240,19 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
 
         {/* Centerpiece Question Composer */}
         <div className="rounded-xl border border-line bg-surface p-4 sm:p-5 shadow-lg space-y-3 focus-within:border-accent/60 transition-all">
+          {following && (
+            <div className="rounded-lg border border-accent/20 bg-accent/5 px-3 py-2 text-xs">
+              <div className="flex justify-between gap-2 text-accent">
+                <span>Follow-up context</span>
+                <button onClick={() => setFollowing(false)} className="underline">Remove context</button>
+              </div>
+              {context.map((text, index) => <p key={index} className="mt-1 break-words">{text}</p>)}
+            </div>
+          )}
           <div className="relative">
             <textarea
+              maxLength={maxLength}
+              aria-label={following ? "Follow-up question" : "Question"}
               ref={inputRef}
               rows={3}
               value={query}
@@ -237,7 +263,7 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
                   handleSearch();
                 }
               }}
-              placeholder="Ask anything about your knowledge base... (Press Enter to retrieve)"
+              placeholder={following ? "Ask a follow-up about the same topic…" : "Ask anything about your knowledge base…"}
               className="w-full bg-transparent text-sm sm:text-base text-foreground placeholder:text-muted-foreground/60 outline-none resize-none leading-relaxed"
             />
           </div>
@@ -253,7 +279,7 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
               </div>
 
               <button
-                onClick={() => router.push(questionRoute("/retrieval", query))}
+                onClick={() => router.push(questionRoute("/retrieval", [...context, query].join(" ")))}
                 className="hidden sm:inline-flex items-center gap-1 px-2 py-1 text-xs font-mono text-muted-foreground hover:text-accent transition-colors"
                 title="View the multi-stage retrieval architecture"
               >
@@ -454,10 +480,10 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
               <AlertCircle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <h3 className="text-sm font-semibold text-foreground">
-                  Backend Service Connection Required
+                  Unable to complete this question
                 </h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  The Mnemora FastAPI service (`http://localhost:8000`) was unreachable for live inference. If the backend is running in another container or offline, you can retry or explore the verified demonstration answer below.
+                  Retry this question or explore a sample answer.
                 </p>
                 <div className="pt-2 text-[11px] font-mono text-amber-400/80">
                   Exception: {errorMsg}
@@ -471,7 +497,7 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-border text-xs font-medium text-foreground hover:bg-raised transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5 text-accent" />
-                <span>Retry Connection</span>
+                <span>Retry question</span>
               </button>
 
               <button
@@ -495,7 +521,7 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-signal" />
                   <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground font-medium">
-                    Grounded Answer
+                    {answerData === DEMO_FALLBACK_ANSWER ? "Demo answer" : answerData.abstained ? "Insufficient evidence" : "Answer"}
                   </span>
                 </div>
 
@@ -518,7 +544,7 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
                   </button>
 
                   <button
-                    onClick={() => router.push(questionRoute("/retrieval", query || urlQuery || ""))}
+                    onClick={() => router.push(questionRoute("/retrieval", inspectedQuery))}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-accent/10 border border-accent/30 text-xs font-mono text-accent hover:bg-accent/20 transition-colors"
                   >
                     <Layers className="h-3 w-3" />
@@ -527,16 +553,29 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
                 </div>
               </div>
 
+              {previous.length > 0 && answerData !== DEMO_FALLBACK_ANSWER && (
+                <details className="text-xs text-muted-foreground">
+                  <summary className="cursor-pointer text-accent">Search context · {previous.length} prior {previous.length === 1 ? "question" : "questions"}</summary>
+                  {previous.map((text, index) => <p key={index} className="mt-2 break-words">{text}</p>)}
+                </details>
+              )}
               {/* Answer Markdown Text */}
               <div className="text-sm sm:text-base text-foreground leading-relaxed space-y-3 font-normal">
                 {answerData.answer}
               </div>
 
+              {urlQuery && !following && answerData !== DEMO_FALLBACK_ANSWER && (
+                urlQuery.length <= 320 ? (
+                  <button onClick={startFollowup} className="inline-flex items-center gap-2 rounded-lg border border-accent/30 bg-accent/5 px-3 py-2 text-sm text-accent hover:bg-accent/10">
+                    Ask a follow-up <ArrowRight className="size-4" />
+                  </button>
+                ) : <p className="text-xs text-muted-foreground">Follow-ups are available for questions up to 320 characters.</p>
+              )}
               {/* Citations Indicator Row */}
               {answerData.citations && answerData.citations.length > 0 && (
                 <div className="pt-4 border-t border-border/80 space-y-2">
                   <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground font-medium block">
-                    Verified Citations ({answerData.citations.length})
+                    Cited passages ({answerData.citations.length})
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {answerData.citations.map((cite: Citation, i: number) => {

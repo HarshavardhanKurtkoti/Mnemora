@@ -1,0 +1,14 @@
+[
+  ["How does authentication work?", "What is the rate limit?", "authentication.md_1"],
+  ["How are webhook deliveries handled?", "How long before it times out?", "webhooks.md_0"],
+  ["How do file uploads work?", "What is the size limit?", "file_uploads.md_0"],
+  ["How are search facets calculated?", "How long are they cached?", "search_filtering.md_1"],
+  ["What is the refund policy?", "How many days do I have?", "payment_gateway.md_1"],
+  ["How does user data deletion work?", "When is it permanent?", "user_management.md_1"],
+  ["Where does the Kubernetes cluster run?", "What triggers scaling?", "infrastructure.md_0"],
+  ["How do notification templates work?", "When are they compiled?", "notification_system.md_1"],
+  ["How is webhook authenticity verified?", "Which header contains it?", "webhooks.md_1"],
+  ["How is the product SKU defined?", "What does it start with?", "product_catalog.md_0"],
+  ["What is the standard API rate limit?", "What about enterprise?", "api_rate_limits.md_1"],
+  ["How are analytics dashboards built?", "How often is the data aggregated?", "analytics_events.md_1"]
+]

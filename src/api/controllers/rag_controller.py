@@ -9,6 +9,7 @@ import math
 from sqlalchemy.orm import Session
 
 from src.ingestion.indexing import index_document, read_upload
+from src.retrieval.followup import SearchTurn
 from src.retrieval.vector_store import VectorStoreService
 from src.retrieval.bm25_search import BM25SearchService
 from src.retrieval.hybrid_search import HybridSearchService
@@ -64,9 +65,8 @@ def get_generation():
     return GenerationService()
 
 
-class QueryRequest(BaseModel):
+class QueryRequest(SearchTurn):
     stream: bool = False
-    query: str = Field(..., min_length=1, max_length=4096, description="The user query.")
 
 @router.post("/ingest/file")
 def ingest_file(
@@ -112,11 +112,11 @@ def query_events(request, background_tasks, hybrid_search, reranker, generation,
     yield {"type": "stage", "name": "retrieval"}
     # 1. Hybrid Retrieval (Vector + BM25)
     t0 = time.time()
-    retrieved_docs, vector_count, bm25_count = hybrid_search.search_with_counts(request.query)
+    retrieved_docs, vector_count, bm25_count = hybrid_search.search_with_counts(request.search_text)
 
     yield {"type": "stage", "name": "reranking", "candidates": len(retrieved_docs)}
     # 2. Re-rank
-    reranked_docs = reranker.rerank(request.query, retrieved_docs)
+    reranked_docs = reranker.rerank(request.search_text, retrieved_docs)
     reranked_count = len(reranked_docs)
     retrieval_ms = (time.time() - t0) * 1000
     
@@ -131,7 +131,7 @@ def query_events(request, background_tasks, hybrid_search, reranker, generation,
     yield {"type": "stage", "name": "generation", "passages": reranked_count}
     # 3. Generate Answer
     t1 = time.time()
-    response = generation.generate_answer(request.query, reranked_docs)
+    response = generation.generate_answer(request.generation_question, reranked_docs)
     generation_ms = (time.time() - t1) * 1000
     
     # Map citations
@@ -145,6 +145,8 @@ def query_events(request, background_tasks, hybrid_search, reranker, generation,
         })
         
     stats = {
+        "context_turns": len(request.previous_questions),
+        "search_text": request.search_text,
         "vector_results": vector_count,
         "bm25_results": bm25_count,
         "reranked_results": reranked_count
@@ -169,7 +171,7 @@ def query_events(request, background_tasks, hybrid_search, reranker, generation,
     answer_text = response.get("answer", "")
 
     # Non-blocking telemetry forwarding to production monitoring platform
-    if background_tasks and not workspace:
+    if background_tasks and not workspace and not request.previous_questions:
         background_tasks.add_task(
             telemetry_dispatcher.emit_query_telemetry,
             query=request.query,
