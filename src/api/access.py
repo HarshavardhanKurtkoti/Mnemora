@@ -1,5 +1,9 @@
 """Authenticate before request body parsing. Workspace identity comes only from server configuration."""
+from collections import defaultdict, deque
 from contextvars import ContextVar
+from math import ceil
+from threading import Lock
+from time import monotonic
 from dataclasses import dataclass
 from hashlib import sha256
 from secrets import compare_digest
@@ -46,6 +50,27 @@ def resolve(authorization: str) -> Access | None:
     return None
 
 
+class MinuteLimit:
+    """One sliding window per configured workspace and resource on this process."""
+    def __init__(self):
+        self.windows = defaultdict(deque)
+        self.lock = Lock()
+
+    def admit(self, workspace, resource, limit):
+        with self.lock:
+            now = monotonic()
+            recent = self.windows[workspace, resource]
+            while recent and recent[0] <= now - 60:
+                recent.popleft()
+            if len(recent) >= limit:
+                return max(1, ceil(recent[0] + 60 - now))
+            recent.append(now)
+            return 0
+
+
+limits = MinuteLimit()
+
+
 async def workspace_guard(request: Request, call_next):
     if request.scope["path"] == "/health" and request.method == "GET":
         return await call_next(request)
@@ -61,6 +86,16 @@ async def workspace_guard(request: Request, call_next):
         allowed = {settings.API_V1_STR + route for route in ("/query", "/retrieval/inspect")}
         if request.method != "POST" or request.scope["path"] not in allowed:
             return error_response("Editor access required", 403)
+    if request.method == "POST":
+        path = request.scope["path"].removeprefix(settings.API_V1_STR).rstrip("/")
+        if path in {"/ingest/jobs", "/ingest/file", "/query", "/retrieval/inspect"}:
+            upload = path.startswith("/ingest/")
+            wait = limits.admit(identity.workspace, "upload" if upload else "query",
+                                settings.UPLOAD_LIMIT_PER_MINUTE if upload else settings.QUERY_LIMIT_PER_MINUTE)
+            if wait:
+                response = error_response(f"Workspace limit reached. Retry in {wait} seconds.", 429)
+                response.headers["Retry-After"] = str(wait)
+                return response
     token = _current.set(identity)
     try:
         response = await call_next(request)

@@ -1,7 +1,9 @@
+from uuid import UUID, uuid5
 from typing import List
 from langchain_core.documents import Document
 from langchain_qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
+from src.retrieval.query_cache import embedding
 from src.retrieval.embeddings import get_embedding_model
 from src.config.settings import settings
 
@@ -30,12 +32,18 @@ class VectorStoreService:
             embedding=self.embeddings,
         )
         
-    def add_documents(self, documents: List[Document]):
-        self.db.add_documents(documents)
+    def add_documents(self, documents: List[Document], *, job_id=None):
+        if job_id:
+            # One upsert for a bounded upload. A replay writes the same point IDs.
+            ids = [str(uuid5(UUID(job_id), str(i))) for i in range(len(documents))]
+            self.db.add_documents(documents, ids=ids, batch_size=len(documents))
+        else:
+            self.db.add_documents(documents)
         
     def search(self, query: str, top_k: int = None) -> List[Document]:
         k = top_k or settings.TOP_K_VECTOR
-        return self.db.similarity_search(query, k=k)
+        vector = embedding(self.embeddings, self.collection_name, query)
+        return self.db.similarity_search_by_vector(vector, k=k)
 
     @staticmethod
     def _connect():

@@ -147,7 +147,7 @@ function RetrievalInspectorContent() {
         </form>
 
         {/* Live Multi-Stage Pipeline Progress Tracker */}
-        <PipelineProgress isActive={isLoading} query={query} mode="inspect" />
+        <PipelineProgress isActive={isLoading} stage="inspect" />
 
         {failure && <p role="alert" className="text-destructive">{failure}</p>}
         {inspectData && <>

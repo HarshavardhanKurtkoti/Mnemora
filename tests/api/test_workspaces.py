@@ -140,3 +140,47 @@ def test_concurrent_requests_keep_their_workspace(api):
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         assert list(pool.map(read, "ab" * 8)) == [["a.txt"], ["b.txt"]] * 8
+
+
+def test_job_permissions_and_duplicate_admission(api):
+    url = "/api/v1/ingest/jobs"
+    files = {"file": ("queued.txt", b"private upload")}
+    assert api.post(url, headers=bearer("view"), files=files).status_code == 403
+    response = api.post(url, headers=bearer("a"), files=files)
+    assert response.status_code == 202 and "private upload" not in response.text
+    job = response.json()["data"]
+    assert job["status"] == "queued"
+    assert api.post(url, headers=bearer("a"), files=files).status_code == 409
+    assert api.get(url, headers=bearer("b")).json()["data"] == []
+    detail = url + "/" + job["id"]
+    assert api.get(detail, headers=bearer("b")).status_code == 404
+    assert api.get(detail, headers=bearer("view")).json()["data"] == job
+
+
+def test_replay_and_stream(api):
+    import json
+    from uuid import uuid4
+    from src.ingestion.jobs import process
+
+    args = ("alpha", "guide.txt", b"red passage", uuid4().hex)
+    assert process(*args)["chunks_processed"] == 1
+    rag._build_index.cache_clear()
+    assert process(*args)["chunks_processed"] == 1
+    headers = bearer("view")
+    response = api.post("/api/v1/query", headers=headers, json={"query": "red", "stream": True})
+    events = [json.loads(line) for line in response.iter_lines()]
+    assert [e["name"] for e in events[:-1]] == ["retrieval", "reranking", "generation"]
+    assert events[-1]["data"]["answer"] == "red passage"
+    assert len(api.get("/api/v1/queries/recent", headers=headers).json()["data"]) == 1
+    assert api.get("/api/v1/queries/recent", headers=bearer("b")).json()["data"] == []
+
+
+def test_shared_query_limit_is_workspace_scoped(api, monkeypatch):
+    from src.api import access as auth
+
+    monkeypatch.setattr(auth, "limits", auth.MinuteLimit())
+    monkeypatch.setattr(settings, "QUERY_LIMIT_PER_MINUTE", 1)
+    assert api.post("/api/v1/query", headers=bearer("a")).status_code == 422
+    blocked = api.post("/api/v1/retrieval/inspect", headers=bearer("view"))
+    assert blocked.status_code == 429 and int(blocked.headers["retry-after"]) > 0
+    assert api.post("/api/v1/query", headers=bearer("b")).status_code == 422

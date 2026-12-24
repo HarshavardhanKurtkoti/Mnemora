@@ -2,7 +2,7 @@ import os
 from dotenv import load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import Literal, Optional
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, SecretStr, field_validator
 
 load_dotenv()
 
@@ -52,6 +52,11 @@ class Settings(BaseSettings):
     LOCAL_EMBEDDING_MODEL: str = "all-MiniLM-L6-v2"
     CROSS_ENCODER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     
+    REDIS_URL: SecretStr | None = None
+    EMBEDDING_CACHE_SECONDS: int = Field(300, ge=0, le=86400)
+    QUERY_LIMIT_PER_MINUTE: int = Field(60, ge=1)
+    UPLOAD_LIMIT_PER_MINUTE: int = Field(12, ge=1)
+
     # Retrieval Configuration
     QDRANT_URL: Optional[str] = None
     QDRANT_API_KEY: Optional[str] = None

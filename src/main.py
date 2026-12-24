@@ -10,20 +10,36 @@ import logging
 
 from src.config.settings import settings
 from sqlalchemy import text
-from src.config.database import engine, Base
+from contextlib import asynccontextmanager
+from src.config.database import engine, Base, SessionLocal
+from src.ingestion import jobs
+from src.migrations import upgrade
 from src.api.access import access, workspace_guard
 from src.api.controllers import rag_controller, stats_controller, metrics_controller
 from src.api.utils.response import error_response
 
 logger = logging.getLogger(__name__)
 
-# Ensure database tables exist with soft error handling
-try:
-    Base.metadata.create_all(bind=engine)
-except Exception as e:
-    logger.error(f"Error during database table creation: {e}")
+# Existing tables predate migrations. Alembic owns all new queue schema changes.
+Base.metadata.create_all(bind=engine, tables=[
+    table for table in Base.metadata.sorted_tables if table is not jobs.Job.__table__
+])
+upgrade(engine)
+
+
+@asynccontextmanager
+async def lifespan(app):
+    worker = jobs.Worker(SessionLocal)
+    app.state.worker = worker
+    worker.thread.start()
+    try:
+        yield
+    finally:
+        worker.close()
+
 
 app = FastAPI(
+    lifespan=lifespan,
     title=settings.APP_NAME,
     version="1.0.0"
 )
@@ -47,6 +63,7 @@ async def http_exception_handler(request: Request, exc: HTTPException):
     logger.error(f"HTTPException: {exc.detail}")
     return error_response(message=str(exc.detail), status_code=exc.status_code)
 
+app.include_router(jobs.router, prefix=settings.API_V1_STR)
 app.include_router(rag_controller.router, prefix=settings.API_V1_STR)
 app.include_router(stats_controller.router, prefix=settings.API_V1_STR)
 app.include_router(metrics_controller.router, prefix=settings.API_V1_STR)

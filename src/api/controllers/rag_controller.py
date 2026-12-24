@@ -1,6 +1,5 @@
-from datetime import datetime, timezone
-import os
-import tempfile
+import json
+from fastapi.responses import StreamingResponse
 import time
 import logging
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException, BackgroundTasks
@@ -9,8 +8,7 @@ from pydantic import BaseModel, Field
 import math
 from sqlalchemy.orm import Session
 
-from src.ingestion.loaders import DocumentLoaderService
-from src.ingestion.chunking import ChunkingService
+from src.ingestion.indexing import index_document, read_upload
 from src.retrieval.vector_store import VectorStoreService
 from src.retrieval.bm25_search import BM25SearchService
 from src.retrieval.hybrid_search import HybridSearchService
@@ -39,10 +37,14 @@ def _build_index(collection):
     return HybridSearchService(vector, sparse)
 
 
-def get_hybrid_search():
+def collection_index(collection):
     # lru_cache alone can construct duplicate stores on concurrent cold requests.
     with _index_lock:
-        return _build_index(access().collection)
+        return _build_index(collection)
+
+
+def get_hybrid_search():
+    return collection_index(access().collection)
 
 
 def get_vector_store():
@@ -61,54 +63,19 @@ def get_reranker():
 def get_generation():
     return GenerationService()
 
-@lru_cache()
-def get_chunking():
-    return ChunkingService()
 
 class QueryRequest(BaseModel):
+    stream: bool = False
     query: str = Field(..., min_length=1, max_length=4096, description="The user query.")
 
 @router.post("/ingest/file")
 def ingest_file(
     file: UploadFile = File(...),
-    chunking: ChunkingService = Depends(get_chunking),
     vector_store: VectorStoreService = Depends(get_vector_store),
     bm25_store: BM25SearchService = Depends(get_bm25_store)
 ):
-    if not file.filename:
-        raise HTTPException(400, "No file uploaded")
-        
-    with tempfile.TemporaryDirectory() as directory:
-        suffix = os.path.splitext(file.filename)[1].lower()
-        if suffix not in {".txt", ".md", ".pdf"}:
-            raise HTTPException(415, "Upload a PDF, Markdown or text file")
-        path = os.path.join(directory, "upload" + suffix)
-        with open(path, "wb") as target:
-            while block := file.file.read(1024 * 1024):
-                if target.tell() + len(block) > 10 * 1024 * 1024:
-                    raise HTTPException(413, "File exceeds 10 MiB")
-                target.write(block)
-        docs = DocumentLoaderService.load_any(path)
-        for doc in docs:
-            doc.metadata.update(source=file.filename, document_id=file.filename)
-        chunked_docs = chunking.chunk_documents(docs)
-        if not chunked_docs:
-            raise HTTPException(422, "No text found in this document")
-        timestamp = datetime.now(timezone.utc).isoformat()
-        size = os.path.getsize(path)
-        for doc in chunked_docs:
-            doc.metadata.update(indexed_at=timestamp, size_bytes=size,
-                                token_count=chunking.tiktoken_len(doc.page_content))
-        with bm25_store.ingest_lock:
-            if bm25_store.contains(file.filename):
-                raise HTTPException(409, "A document with this filename already exists")
-            vector_store.add_documents(chunked_docs)
-            bm25_store.add_documents(chunked_docs)
-
-    return success_response({
-        "chunks_processed": len(chunked_docs),
-        "tokens_processed": sum(doc.metadata["token_count"] for doc in chunked_docs),
-    })
+    name, content = read_upload(file)
+    return success_response(index_document(name, content, vector_store, bm25_store))
 
 
 @router.post("/query")
@@ -120,15 +87,34 @@ def query_rag(
     generation: GenerationService = Depends(get_generation),
     db: Session = Depends(get_db)
 ):
-    start_time = time.time()
-    
     if not request.query.strip():
-        raise HTTPException(status_code=400, detail="Empty query provided.")
-        
+        raise HTTPException(400, "Empty query provided.")
+    events = query_events(request, background_tasks, hybrid_search, reranker, generation, db, access().workspace)
+    if request.stream:
+        return StreamingResponse(encode_events(events), media_type="application/x-ndjson",
+                                 headers={"X-Accel-Buffering": "no"})
+    for event in events:
+        if event["type"] == "result":
+            return success_response(event["data"])
+
+
+def encode_events(events):
+    try:
+        for event in events:
+            yield json.dumps(event, allow_nan=False) + "\n"
+    except Exception as exc:
+        logger.error("Query stream failed (%s)", type(exc).__name__)
+        yield json.dumps({"type": "error", "message": "Could not complete the query."}) + "\n"
+
+
+def query_events(request, background_tasks, hybrid_search, reranker, generation, db, workspace):
+    start_time = time.time()
+    yield {"type": "stage", "name": "retrieval"}
     # 1. Hybrid Retrieval (Vector + BM25)
     t0 = time.time()
     retrieved_docs, vector_count, bm25_count = hybrid_search.search_with_counts(request.query)
 
+    yield {"type": "stage", "name": "reranking", "candidates": len(retrieved_docs)}
     # 2. Re-rank
     reranked_docs = reranker.rerank(request.query, retrieved_docs)
     reranked_count = len(reranked_docs)
@@ -142,6 +128,7 @@ def query_rag(
         probs = [1 / (1 + math.exp(-s)) for s in scores]
         avg_confidence = (sum(probs) / len(probs)) * 100
     
+    yield {"type": "stage", "name": "generation", "passages": reranked_count}
     # 3. Generate Answer
     t1 = time.time()
     response = generation.generate_answer(request.query, reranked_docs)
@@ -173,7 +160,6 @@ def query_rag(
     }
     
     # Save query to database
-    workspace = access().workspace
     fields = dict(query_text=request.query, strategy_type="HYBRID RRF", latency_ms=total_ms)
     db_query = (models.WorkspaceQuery(workspace=workspace, **fields) if workspace
                 else models.QueryHistory(**fields))
@@ -193,12 +179,12 @@ def query_rag(
             performance=performance_metrics
         )
     
-    return success_response({
+    yield {"type": "result", "data": {
         "answer": answer_text,
         "citations": citations,
         "retrieval": stats,
         "performance": performance_metrics
-    })
+    }}
 
 
 class RetrievalInspectRequest(BaseModel):

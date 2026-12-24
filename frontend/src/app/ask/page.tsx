@@ -79,6 +79,7 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
   const router = useRouter();
   const [query, setQuery] = useState(urlQuery ?? "");
   const [isSearching, setIsSearching] = useState(Boolean(urlQuery));
+  const [stage, setStage] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [answerData, setAnswerData] = useState<Answer | null>(null);
   const [selectedCitation, setSelectedCitation] = useState<Citation | null>(null);
@@ -102,7 +103,9 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
   useEffect(() => {
     if (!urlQuery) return;
     const controller = new AbortController();
-    askMnemora(urlQuery, controller.signal)
+    askMnemora(urlQuery, controller.signal, name => {
+      if (!controller.signal.aborted) setStage(name);
+    })
       .then((result: Answer) => {
         if (controller.signal.aborted) return;
         setAnswerData(result);
@@ -122,6 +125,7 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
     setIsSearching(true);
     setErrorMsg(null);
     setAnswerData(null);
+    setStage("");
     setAttempt(n => n + 1);
   };
   const timing = answerData?.performance ?? answerData?.timings;
@@ -283,7 +287,7 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
         </div>
 
         {/* Live Multi-Stage Pipeline Progress Tracker */}
-        <PipelineProgress isActive={isSearching} query={query || urlQuery || ""} mode="query" />
+        <PipelineProgress isActive={isSearching} stage={stage} />
 
         {/* Compact Knowledge Statistics */}
         {!urlQuery && !answerData && (

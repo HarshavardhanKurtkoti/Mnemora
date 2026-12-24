@@ -39,6 +39,12 @@ class BM25SearchService:
     def contains(self, name: str) -> bool:
         return name in self._snapshot[2]
 
+    def completed(self, name, job_id, count):
+        documents, _, catalog = self._snapshot
+        return catalog[name]["chunks"] == count and all(
+            doc.metadata.get("job_id") == job_id for doc in documents if doc.metadata.get("source") == name
+        )
+
     def overview(self):
         docs = self.catalog()
         return {

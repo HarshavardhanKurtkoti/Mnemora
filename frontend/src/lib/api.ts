@@ -72,14 +72,35 @@ async function handleResponse(res: Response) {
   return data.data !== undefined ? data.data : data; 
 }
 
-export async function askMnemora(query: string, signal?: AbortSignal) {
+export async function askMnemora(query: string, signal: AbortSignal, onStage: (stage: string) => void) {
   const res = await request(`${API_BASE_URL}/query`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     signal,
-    body: JSON.stringify({ query }),
+    body: JSON.stringify({ query, stream: true }),
   });
-  return handleResponse(res);
+  if (!res.ok || !res.body || !res.headers.get("content-type")?.includes("application/x-ndjson")) {
+    return handleResponse(res);
+  }
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      const lines = (buffer + (value ?? "")).split("\n");
+      buffer = done ? "" : lines.pop() ?? "";
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const event = JSON.parse(line);
+        if (event.type === "stage") onStage(event.name);
+        if (event.type === "error") throw new Error(event.message);
+        if (event.type === "result") return event.data;
+      }
+      if (done) throw new Error("Connection closed before the answer arrived. Please retry.");
+    }
+  } finally {
+    reader.releaseLock();
+  }
 }
 
 export const fetchOverviewStats = async () => {
@@ -98,11 +119,25 @@ export const fetchHealthServices = async () => {
   return handleResponse(res);
 };
 
-export const uploadDocument = async (file: File) => {
+export type IngestionJob = {
+  id: string;
+  filename: string;
+  status: "queued" | "running" | "retrying" | "completed" | "failed";
+  attempts: number;
+  chunks: number | null;
+  error: string | null;
+  created: number;
+};
+
+export async function fetchJobs(signal: AbortSignal): Promise<IngestionJob[]> {
+  return handleResponse(await request(API_BASE_URL + "/ingest/jobs", { signal }));
+}
+
+export const uploadDocument = async (file: File): Promise<IngestionJob> => {
   const formData = new FormData();
   formData.append('file', file);
   
-  const res = await request(`${API_BASE_URL}/ingest/file`, {
+  const res = await request(`${API_BASE_URL}/ingest/jobs`, {
     method: 'POST',
     body: formData,
   });

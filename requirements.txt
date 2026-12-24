@@ -1,4 +1,4 @@
-fastapi>=0.111.0
+fastapi>=0.118.0
 uvicorn>=0.30.0
 pydantic>=2.7.0
 pydantic-settings>=2.2.1
@@ -15,7 +15,10 @@ pytest>=8.2.0
 python-dotenv>=1.0.0
 pypdf>=4.2.0
 tiktoken>=0.7.0
-python-multipart==0.0.9  
+python-multipart>=0.0.32,<0.1
 sqlalchemy>=2.0.0
 psycopg2-binary>=2.9.9
 psycopg[binary]>=3.1.18
+
+alembic>=1.13,<2
+redis>=5,<8

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useRef, useEffect, useMemo } from "react";
-import { FileUp, FileText, CheckCircle2, Layers, BookOpen, Database, Search, ArrowUpRight, X, HardDrive, ChevronDown, Code2 } from "lucide-react";
+import { FileUp, FileText, Layers, BookOpen, Database, Search, ArrowUpRight, X, HardDrive, ChevronDown, Code2 } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-gate";
-import { uploadDocument, fetchDocuments, type IndexedFile } from "@/lib/api";
+import { uploadDocument, fetchDocuments, fetchJobs, type IngestionJob, type IndexedFile } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 interface DocumentItem {
@@ -34,8 +34,11 @@ export default function KnowledgePage() {
   const editor = useWorkspace()?.role === "editor";
   const [catalogError, setCatalogError] = useState("");
   const [revision, setRevision] = useState(0);
-  const [uploadState, setUploadState] = useState<"idle" | "uploading" | "success" | "error">("idle");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [jobs, setJobs] = useState<IngestionJob[]>([]);
+  const [sending, setSending] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const [jobError, setJobError] = useState(false);
+  const lastCompleted = useRef("");
   const [uploadError, setUploadError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [formatFilter, setFormatFilter] = useState<string>("ALL");
@@ -56,6 +59,35 @@ export default function KnowledgePage() {
     return () => controller.abort();
   }, [revision]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer: number | undefined;
+    const poll = async () => {
+      try {
+        const rows = await fetchJobs(controller.signal);
+        if (controller.signal.aborted) return;
+        setJobs(rows);
+        setJobError(false);
+        const completed = rows.filter(job => job.status === "completed").map(job => job.id).sort().join(",");
+        if (completed && completed !== lastCompleted.current) {
+          setRevision(value => value + 1);
+          window.dispatchEvent(new Event("mnemora:indexed"));
+        }
+        lastCompleted.current = completed;
+        if (rows.some(job => job.status !== "completed" && job.status !== "failed")) {
+          timer = window.setTimeout(poll, 2000);
+        }
+      } catch {
+        if (!controller.signal.aborted) setJobError(true);
+      }
+    };
+    void poll();
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [refresh]);
+
   const overviewStats = useMemo(() => ({
     documents_indexed: documentsList.length,
     chunks_stored: documentsList.reduce((n, file) => n + file.chunks, 0),
@@ -63,23 +95,21 @@ export default function KnowledgePage() {
   }), [documentsList]);
 
   const handleUploadFile = async (file: File) => {
-    setSelectedFile(file);
-    setUploadState("uploading");
     setUploadError("");
-
+    if (file.size > 10 * 1024 * 1024 || !file.size) {
+      setUploadError("Select a non-empty file up to 10 MiB.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+    setSending(true);
     try {
-      await uploadDocument(file);
-      setUploadState("success");
-      setRevision(value => value + 1);
-      window.dispatchEvent(new Event("mnemora:indexed"));
-      setTimeout(() => {
-        setUploadState("idle");
-        setSelectedFile(null);
-      }, 1600);
-    } catch (err) {
-      setUploadState("error");
-      setUploadError(err instanceof Error ? err.message : "Failed to upload document");
+      const job = await uploadDocument(file);
+      setJobs(rows => [job, ...rows.filter(row => row.id !== job.id)].slice(0, 12));
+      setRefresh(value => value + 1);
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : "Upload failed");
     } finally {
+      setSending(false);
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
@@ -131,16 +161,40 @@ export default function KnowledgePage() {
             />
             <button
               onClick={() => fileInputRef.current?.click()}
-              disabled={uploadState === "uploading"}
+              disabled={sending}
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-accent text-[#091712] font-semibold text-xs hover:bg-accent/90 disabled:opacity-40 transition-colors cursor-pointer shadow-xs"
             >
               <FileUp className="h-3.5 w-3.5" />
-              <span>Upload Document</span>
+              <span>{sending ? "Sending…" : "Upload Document"}</span>
             </button>
           </div>}
         </div>
 
         {catalogError && <p role="alert">{catalogError} <button className="text-mint" onClick={() => setRevision(n => n + 1)}>Retry</button></p>}
+        {uploadError && <p role="alert" className="text-sm text-red-300">{uploadError}</p>}
+        {(jobs.length > 0 || jobError) && (
+          <section aria-label="Recent indexing jobs" className="rounded-xl border bg-surface p-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-sm font-medium">Recent indexing jobs</h2>
+              <button className="text-xs text-mint hover:underline" onClick={() => setRefresh(value => value + 1)}>Refresh</button>
+            </div>
+            {jobError && <p role="alert" className="mt-2 text-sm text-amber-200">Could not refresh job status. Your uploads may still be processing.</p>}
+            <ul aria-live="polite" className="mt-2 max-h-48 divide-y overflow-y-auto text-xs">
+              {jobs.map(job => (
+                <li key={job.id} className="flex items-center justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{job.filename}</p>
+                    <p className="mt-1 text-muted-foreground">{new Date(job.created * 1000).toLocaleString()} · Attempts {job.attempts}</p>
+                    {job.error && <p className="mt-1 text-red-300">{job.error}</p>}
+                  </div>
+                  <span className={cn("shrink-0 font-mono capitalize", job.status === "failed" ? "text-red-300" : "text-mint")}>
+                    {job.status}{job.chunks !== null && " · " + job.chunks + " chunks"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {/* 4 Metric Tiles */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="rounded-lg border border-border bg-surface p-4 space-y-1">
@@ -308,52 +362,6 @@ export default function KnowledgePage() {
         </div>
 
       </div>
-
-      {/* Upload State Modal */}
-      {uploadState !== "idle" && selectedFile && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-surface border border-line rounded-xl w-full max-w-md p-6 space-y-4 shadow-xl">
-            <div className="flex justify-between items-start">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-surface-subtle border border-border flex items-center justify-center text-accent">
-                  {uploadState === "success" ? (
-                    <CheckCircle2 className="h-5 w-5 text-signal" />
-                  ) : (
-                    <FileUp className="h-5 w-5 animate-pulse" />
-                  )}
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">
-                    {uploadState === "uploading"
-                      ? "Ingesting & Chunking Document..."
-                      : uploadState === "success"
-                      ? "Ingestion Complete"
-                      : "Upload Failed"}
-                  </h3>
-                  <p className="text-xs text-muted-foreground truncate max-w-[240px]">
-                    {selectedFile.name}
-                  </p>
-                </div>
-              </div>
-              {uploadState === "error" && (
-                <button onClick={() => setUploadState("idle")} className="text-muted-foreground hover:text-foreground">
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-
-            {uploadState === "error" ? (
-              <div className="text-xs text-red-400 bg-red-400/10 border border-red-400/20 rounded-lg p-3">
-                {uploadError}
-              </div>
-            ) : (
-              <p role="status" className="text-sm text-mint">
-                {uploadState === "success" ? "Indexed successfully" : "Parsing and indexing the document…"}
-              </p>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* Document Detail Preview Drawer/Modal */}
       {selectedDoc && (

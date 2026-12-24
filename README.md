@@ -51,16 +51,28 @@ The default local configuration is an unauthenticated development sandbox. Bind 
 3. Set `CORS_ORIGINS` to the exact browser origins, for example `["https://mnemora.harshakurtkoti.in"]`. Set the frontend's `NEXT_PUBLIC_API_URL` to the HTTPS backend origin before building. No workspace credential belongs in the frontend configuration.
 4. Open the web app and enter the private key. Reload or lock the tab to clear the in-memory session. API clients send `Authorization: Bearer <key>`. Check the resolved role with `GET /api/v1/session`.
 
-Viewers can query the model, inspect passages and read workspace history, diagnostics and document metadata. Editors can also upload documents. A repeat filename returns 409. These are shared capabilities, with no individual user accounts or automatic expiry. Keep keys private and control model usage separately.
+Viewers can query the model, inspect passages and read workspace history, diagnostics and document metadata. Editors can also upload documents. A pending filename returns 409. The worker rejects names already indexed in that workspace. These are shared capabilities, with no individual user accounts or automatic expiry. Keep keys private and control model usage separately.
 
 Named workspaces use separate Qdrant collections (`rag_ws_<workspace>`) and separate keyword indexes. The application creates an additional SQL table, `workspace_queries`. The old local collection and historical unscoped SQL rows stay separate. Existing documents must be uploaded into their intended workspace. New uploads persist as passages and metadata in Qdrant. The original binary file is temporary. A local in-memory Qdrant instance loses data when stopped.
+
+## Background uploads and live queries
+
+The Knowledge page submits a multipart `file` to `POST /api/v1/ingest/jobs` and receives HTTP 202 with a job ID. Check `GET /api/v1/ingest/jobs/{id}` or list the latest 12 jobs at `GET /api/v1/ingest/jobs`. The page polls every two seconds while work is pending. The synchronous `/api/v1/ingest/file` endpoint remains available.
+
+- Upload TXT, Markdown or PDF files up to 10 MiB. Split files that exceed 256 passages. Up to four jobs per workspace and twelve total may be active.
+- Startup applies the Alembic queue migration using the application database connection. The database role needs schema creation privileges. SQL holds the original bytes during processing and clears the payload on success or terminal failure. Job metadata remains. Account for SQL backups when handling sensitive files.
+- A single background thread wakes on submission or startup. Transient failures retry after two and four seconds, with three attempts total. Startup requeues interrupted work. Stable point IDs allow replay after an index write. Validation failures require a corrected upload. Keep one process and one replica. Never run two workers against this queue.
+- A sleeping service pauses work. A health check cannot guarantee uptime. Use persistent PostgreSQL for jobs and history and persistent Qdrant for indexed passages. Redis is optional.
+- The Ask page sends `{"query":"What is the policy?","stream":true}` to `POST /api/v1/query`. Each NDJSON line carries a stage, a final result with citations or an error. Clients should check for a terminal event even on HTTP 200. Omit `stream` for a single JSON response.
+- Each workspace shares a rolling minute budget across both query routes (60) and both upload routes (12). HTTP 429 includes `Retry-After` for rate limits. Counters reset on restart. Configure `QUERY_LIMIT_PER_MINUTE` and `UPLOAD_LIMIT_PER_MINUTE` to fit provider quotas.
+- With `REDIS_URL` configured, query vectors are cached for `EMBEDDING_CACHE_SECONDS` (default 300, zero disables). Keys hash the collection, model identity and query. Treat vectors as sensitive. Redis connection errors fall back to direct embedding. Search always reads current passages.
 
 ## Deployment boundaries
 
 - Use one API worker. Set `APP_ENV=production`, a PostgreSQL `DATABASE_URL`, `QDRANT_URL`, the relevant Qdrant key, and `LLM_PROVIDER` plus its API key. Production rejects accidental SQLite, in-memory Qdrant and mock generation. Render is detected automatically.
 - Use `/health` for liveness. `/ready` probes SQL and Qdrant, warms the authenticated workspace index and validates production model configuration. It does not call the generation provider.
 - BM25 is rebuilt from Qdrant passage payloads on cold start. Memory and startup time scale with the corpus. There is no multi-worker cache invalidation. Original files are temporary. The document list is reconstructed from stored passages. Reindex older Markdown documents in a clean collection to use heading-aware splitting.
-- Designed for a small, trusted workspace pilot. One process caches each active index in memory. Rate limits, SSO, per-user audit trails, durable upload jobs and cloud load testing are outstanding. SQL stores query text. Named workspaces disable the legacy external query telemetry dispatcher. Configured generation and embedding providers still receive their respective inputs.
+- Designed for a small, trusted workspace pilot. One process caches each active index in memory. Distributed rate limits, SSO, per-user audit trails and cloud load testing are outstanding. SQL stores query text. Named workspaces disable the legacy external query telemetry dispatcher. Configured generation and embedding providers still receive their respective inputs.
 - Some older dashboard panels use illustrative topology or seeded database values. Historical `baseline.json` may contain mock results and is not a release gate.
 
 ## Retrieval experiment
