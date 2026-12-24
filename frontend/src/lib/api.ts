@@ -20,6 +20,38 @@ function getApiBaseUrl(): string {
 
 export const API_BASE_URL = getApiBaseUrl();
 
+export type Workspace = { workspace: string; role: "viewer" | "editor"; authenticated: boolean };
+let workspaceKey = "";
+
+export function endSession() {
+  workspaceKey = "";
+  window.location.replace("/ask");
+}
+
+export async function connectWorkspace(key: string, signal?: AbortSignal): Promise<Workspace> {
+  const res = await fetch(API_BASE_URL + "/session", {
+    signal, cache: "no-store", redirect: "error",
+    headers: key ? { Authorization: "Bearer " + key } : {},
+  });
+  if (res.status === 401) throw new Error(key ? "Workspace key rejected." : "Enter your workspace key to continue.");
+  const workspace = await handleResponse(res);
+  if (!signal?.aborted) workspaceKey = key;
+  return workspace;
+}
+
+async function request(url: string, options: RequestInit = {}) {
+  const headers = new Headers(options.headers);
+  if (workspaceKey) headers.set("Authorization", "Bearer " + workspaceKey);
+  const response = await fetch(url, { ...options, headers, cache: "no-store", redirect: "error" });
+  if (response.status === 401 && workspaceKey) endSession();
+  return response;
+}
+
+export type IndexedFile = { name: string; chunks: number; tokens: number; size_bytes: number | null; indexed_at: string | null };
+export async function fetchDocuments(signal: AbortSignal): Promise<IndexedFile[]> {
+  return handleResponse(await request(API_BASE_URL + "/documents", { signal }));
+}
+
 async function handleResponse(res: Response) {
   let data;
   try {
@@ -41,7 +73,7 @@ async function handleResponse(res: Response) {
 }
 
 export async function askMnemora(query: string, signal?: AbortSignal) {
-  const res = await fetch(`${API_BASE_URL}/query`, {
+  const res = await request(`${API_BASE_URL}/query`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     signal,
@@ -51,18 +83,18 @@ export async function askMnemora(query: string, signal?: AbortSignal) {
 }
 
 export const fetchOverviewStats = async () => {
-  const res = await fetch(`${API_BASE_URL}/stats/overview`, { cache: 'no-store' });
+  const res = await request(`${API_BASE_URL}/stats/overview`, { cache: 'no-store' });
   return handleResponse(res);
 };
 
 export const fetchRecentQueries = async (limit?: number) => {
   const url = limit ? `${API_BASE_URL}/queries/recent?limit=${limit}` : `${API_BASE_URL}/queries/recent`;
-  const res = await fetch(url, { cache: 'no-store' });
+  const res = await request(url, { cache: 'no-store' });
   return handleResponse(res);
 };
 
 export const fetchHealthServices = async () => {
-  const res = await fetch(`${API_BASE_URL}/health/services`, { cache: 'no-store' });
+  const res = await request(`${API_BASE_URL}/health/services`, { cache: 'no-store' });
   return handleResponse(res);
 };
 
@@ -70,7 +102,7 @@ export const uploadDocument = async (file: File) => {
   const formData = new FormData();
   formData.append('file', file);
   
-  const res = await fetch(`${API_BASE_URL}/ingest/file`, {
+  const res = await request(`${API_BASE_URL}/ingest/file`, {
     method: 'POST',
     body: formData,
   });
@@ -79,7 +111,7 @@ export const uploadDocument = async (file: File) => {
 };
 
 export const inspectRetrieval = async (query: string, top_k?: number) => {
-  const res = await fetch(`${API_BASE_URL}/retrieval/inspect`, {
+  const res = await request(`${API_BASE_URL}/retrieval/inspect`, {
     method: 'POST',
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, top_k: top_k || 5 }),
@@ -88,7 +120,7 @@ export const inspectRetrieval = async (query: string, top_k?: number) => {
 };
 
 export const fetchSystemDiagnostics = async () => {
-  const res = await fetch(`${API_BASE_URL}/system/diagnostics`, { cache: 'no-store' });
+  const res = await request(`${API_BASE_URL}/system/diagnostics`, { cache: 'no-store' });
   return handleResponse(res);
 };
 

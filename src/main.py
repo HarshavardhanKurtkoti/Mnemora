@@ -11,7 +11,7 @@ import logging
 from src.config.settings import settings
 from sqlalchemy import text
 from src.config.database import engine, Base
-from src.api import models
+from src.api.access import access, workspace_guard
 from src.api.controllers import rag_controller, stats_controller, metrics_controller
 from src.api.utils.response import error_response
 
@@ -28,12 +28,13 @@ app = FastAPI(
     version="1.0.0"
 )
 
+app.middleware("http")(workspace_guard)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=settings.CORS_ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 @app.exception_handler(Exception)
@@ -51,6 +52,14 @@ app.include_router(stats_controller.router, prefix=settings.API_V1_STR)
 app.include_router(metrics_controller.router, prefix=settings.API_V1_STR)
 app.include_router(metrics_controller.router)  # Root /metrics
 
+@app.get(settings.API_V1_STR + "/session")
+def session():
+    from src.api.utils.response import success_response
+    identity = access()
+    return success_response({"workspace": identity.workspace or "local", "role": identity.role,
+                             "authenticated": bool(identity.workspace)})
+
+
 @app.get("/health")
 def health_check():
     from src.api.utils.response import success_response
@@ -63,7 +72,7 @@ def readiness():
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
         store = rag_controller.get_vector_store()
-        store.client.get_collection("rag_documents")
+        store.client.get_collection(store.collection_name)
         if settings.production:
             rag_controller.get_generation()
     except Exception:

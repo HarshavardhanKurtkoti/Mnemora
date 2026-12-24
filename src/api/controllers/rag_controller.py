@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 import os
 import tempfile
 import time
@@ -17,6 +18,7 @@ from src.retrieval.reranker import ReRankerService
 from src.generation.llm import GenerationService
 from src.config.database import get_db
 from src.api import models
+from src.api.access import access
 from src.api.utils.response import success_response
 from src.observability.telemetry import telemetry_dispatcher
 from functools import lru_cache
@@ -29,9 +31,9 @@ router = APIRouter()
 _index_lock = Lock()
 
 
-@lru_cache(maxsize=1)
-def _build_index():
-    vector = VectorStoreService()
+@lru_cache(maxsize=None)
+def _build_index(collection):
+    vector = VectorStoreService(collection_name=collection)
     sparse = BM25SearchService()
     sparse.add_documents(list(vector.stored_documents()))
     return HybridSearchService(vector, sparse)
@@ -40,7 +42,7 @@ def _build_index():
 def get_hybrid_search():
     # lru_cache alone can construct duplicate stores on concurrent cold requests.
     with _index_lock:
-        return _build_index()
+        return _build_index(access().collection)
 
 
 def get_vector_store():
@@ -64,7 +66,7 @@ def get_chunking():
     return ChunkingService()
 
 class QueryRequest(BaseModel):
-    query: str = Field(..., min_length=1, description="The user query.")
+    query: str = Field(..., min_length=1, max_length=4096, description="The user query.")
 
 @router.post("/ingest/file")
 def ingest_file(
@@ -74,7 +76,7 @@ def ingest_file(
     bm25_store: BM25SearchService = Depends(get_bm25_store)
 ):
     if not file.filename:
-        raise ValueError("No file uploaded")
+        raise HTTPException(400, "No file uploaded")
         
     with tempfile.TemporaryDirectory() as directory:
         suffix = os.path.splitext(file.filename)[1].lower()
@@ -92,12 +94,20 @@ def ingest_file(
         chunked_docs = chunking.chunk_documents(docs)
         if not chunked_docs:
             raise HTTPException(422, "No text found in this document")
-        vector_store.add_documents(chunked_docs)
-        bm25_store.add_documents(chunked_docs)
+        timestamp = datetime.now(timezone.utc).isoformat()
+        size = os.path.getsize(path)
+        for doc in chunked_docs:
+            doc.metadata.update(indexed_at=timestamp, size_bytes=size,
+                                token_count=chunking.tiktoken_len(doc.page_content))
+        with bm25_store.ingest_lock:
+            if bm25_store.contains(file.filename):
+                raise HTTPException(409, "A document with this filename already exists")
+            vector_store.add_documents(chunked_docs)
+            bm25_store.add_documents(chunked_docs)
 
     return success_response({
         "chunks_processed": len(chunked_docs),
-        "tokens_processed": sum(chunking.tiktoken_len(doc.page_content) for doc in chunked_docs),
+        "tokens_processed": sum(doc.metadata["token_count"] for doc in chunked_docs),
     })
 
 
@@ -163,18 +173,17 @@ def query_rag(
     }
     
     # Save query to database
-    db_query = models.QueryHistory(
-        query_text=request.query,
-        strategy_type="HYBRID RRF",
-        latency_ms=total_ms
-    )
+    workspace = access().workspace
+    fields = dict(query_text=request.query, strategy_type="HYBRID RRF", latency_ms=total_ms)
+    db_query = (models.WorkspaceQuery(workspace=workspace, **fields) if workspace
+                else models.QueryHistory(**fields))
     db.add(db_query)
     db.commit()
     
     answer_text = response.get("answer", "")
 
     # Non-blocking telemetry forwarding to production monitoring platform
-    if background_tasks:
+    if background_tasks and not workspace:
         background_tasks.add_task(
             telemetry_dispatcher.emit_query_telemetry,
             query=request.query,
@@ -193,7 +202,7 @@ def query_rag(
 
 
 class RetrievalInspectRequest(BaseModel):
-    query: str = Field(..., min_length=1, description="The query to inspect across retrieval strategies.")
+    query: str = Field(..., min_length=1, max_length=4096, description="The query to inspect across retrieval strategies.")
     top_k: int = Field(5, ge=1, le=50, description="Number of candidate chunks to retrieve per strategy.")
 
 

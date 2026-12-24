@@ -24,5 +24,5 @@ def error_response(message: str, status_code: int = status.HTTP_500_INTERNAL_SER
     return JSONResponse(
         status_code=status_code, 
         content=content,
-        headers={"Access-Control-Allow-Origin": "*"}
+        headers={"Cache-Control": "no-store"}
     )

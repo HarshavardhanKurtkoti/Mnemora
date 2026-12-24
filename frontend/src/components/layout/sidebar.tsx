@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { MessageSquare, Library, Search, LineChart, Server, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -17,16 +17,20 @@ const navigation = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [stats, setStats] = useState({ documents_indexed: 0, chunks_stored: 0 });
 
   useEffect(() => {
-    fetchOverviewStats()
+    const refresh = () => fetchOverviewStats()
       .then((res: typeof stats) => {
-        if (res && res.documents_indexed) {
+        if (res) {
           setStats(res);
         }
       })
       .catch(() => {});
+    refresh();
+    window.addEventListener("mnemora:indexed", refresh);
+    return () => window.removeEventListener("mnemora:indexed", refresh);
   }, []);
 
   // Keyboard shortcut listener for ⌘1 through ⌘5
@@ -36,13 +40,13 @@ export function Sidebar() {
         e.preventDefault();
         const index = parseInt(e.key, 10) - 1;
         if (navigation[index]) {
-          window.location.href = navigation[index].href;
+          router.push(navigation[index].href);
         }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [router]);
 
   return (
     <>

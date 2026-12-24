@@ -6,12 +6,12 @@ from src.retrieval.embeddings import get_embedding_model
 from src.config.settings import settings
 
 class VectorStoreService:
-    def __init__(self, client=None):
+    def __init__(self, client=None, *, collection_name="rag_documents"):
         self.client = client if client is not None else self._connect()
         client = self.client
         self.embeddings = get_embedding_model()
         # Ensure collection exists
-        collection_name = "rag_documents"
+        self.collection_name = collection_name
         if not client.collection_exists(collection_name=collection_name):
             dummy_vector = self.embeddings.embed_query("dummy")
             vector_size = len(dummy_vector)
@@ -53,7 +53,7 @@ class VectorStoreService:
         offset = None
         while True:
             points, offset = self.client.scroll(
-                collection_name="rag_documents", offset=offset, limit=128,
+                collection_name=self.collection_name, offset=offset, limit=128,
                 with_payload=True, with_vectors=False,
             )
             for point in points:

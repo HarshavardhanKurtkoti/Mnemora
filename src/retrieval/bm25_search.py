@@ -11,7 +11,8 @@ class BM25SearchService:
 
     def __init__(self):
         self._lock = Lock()
-        self._snapshot = ([], None)
+        self._snapshot = ([], None, {})
+        self.ingest_lock = Lock()
 
     def add_documents(self, documents: list[Document]):
         if not documents:
@@ -20,10 +21,34 @@ class BM25SearchService:
             combined = self._snapshot[0] + documents
             tokens = [doc.page_content.lower().split(" ") for doc in combined]
             # Publish the scorer and matching documents together for concurrent readers.
-            self._snapshot = (combined, BM25Okapi(tokens))
+            catalog = {}
+            for doc in combined:
+                meta = doc.metadata
+                name = meta.get("source") or meta.get("document_id") or "Unknown"
+                item = catalog.setdefault(name, {
+                    "name": name, "chunks": 0, "tokens": 0,
+                    "size_bytes": meta.get("size_bytes"), "indexed_at": meta.get("indexed_at"),
+                })
+                item["chunks"] += 1
+                item["tokens"] += meta.get("token_count", 0)
+            self._snapshot = (combined, BM25Okapi(tokens), catalog)
+
+    def catalog(self):
+        return list(self._snapshot[2].values())
+
+    def contains(self, name: str) -> bool:
+        return name in self._snapshot[2]
+
+    def overview(self):
+        docs = self.catalog()
+        return {
+            "documents_indexed": len(docs),
+            "chunks_stored": sum(d["chunks"] for d in docs),
+            "tokens_total": sum(d["tokens"] for d in docs),
+        }
 
     def search(self, query: str, top_k: int | None = None) -> list[Document]:
-        documents, scorer = self._snapshot
+        documents, scorer, _ = self._snapshot
         if scorer is None:
             return []
         return scorer.get_top_n(query.lower().split(" "), documents, n=top_k or settings.TOP_K_BM25)

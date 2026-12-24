@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState, useEffect } from "react";
+import { questionRoute, readQuestion } from "@/lib/question";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, ArrowRight, Activity, RefreshCw, TrendingUp, TrendingDown } from "lucide-react";
 import { inspectRetrieval } from "@/lib/api";
@@ -23,7 +24,7 @@ type StageKey = "vector" | "bm25" | "hybrid" | "reranked";
 function RetrievalInspectorContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialQ = searchParams.get("q") || SAMPLE_QUERIES[0];
+  const initialQ = readQuestion(searchParams.get("ref")) || SAMPLE_QUERIES[0];
 
   const [query, setQuery] = useState(initialQ);
   const [activeQuery, setActiveQuery] = useState(initialQ);
@@ -425,7 +426,7 @@ function RetrievalInspectorContent() {
 
                   <div className="pt-2 border-t border-border flex items-center justify-between">
                     <button
-                      onClick={() => router.push(`/ask?q=${encodeURIComponent(activeQuery)}`)}
+                      onClick={() => router.push(questionRoute("/ask", activeQuery))}
                       className="inline-flex items-center gap-1.5 text-xs font-mono text-accent hover:text-accent/80 transition-colors"
                     >
                       <span>Query in Ask Workspace</span>

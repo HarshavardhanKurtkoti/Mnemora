@@ -1,12 +1,36 @@
 import os
 from dotenv import load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from typing import Optional
+from typing import Literal, Optional
+from pydantic import BaseModel, Field, field_validator
 
 load_dotenv()
 
 
+class WorkspaceKey(BaseModel, extra="forbid"):
+    workspace: str = Field(pattern=r"^[a-z][a-z0-9_-]{0,31}$")
+    role: Literal["viewer", "editor"]
+    digest: str = Field(pattern=r"^[a-f0-9]{64}$", repr=False)
+
+
 class Settings(BaseSettings):
+    WORKSPACE_KEYS: list[WorkspaceKey] = Field(default_factory=list, repr=False)
+    CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+
+    @field_validator("WORKSPACE_KEYS")
+    @classmethod
+    def unique_keys(cls, keys):
+        if len({key.digest for key in keys}) != len(keys):
+            raise ValueError("Each workspace key must have a unique digest")
+        return keys
+
+    @field_validator("CORS_ORIGINS")
+    @classmethod
+    def exact_origins(cls, origins):
+        if any("*" in origin for origin in origins):
+            raise ValueError("CORS origins must be explicit")
+        return origins
+
     @property
     def production(self) -> bool:
         env = os.getenv("APP_ENV") or os.getenv("APP") or ""

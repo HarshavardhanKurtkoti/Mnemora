@@ -6,6 +6,7 @@ from fastapi.responses import PlainTextResponse
 from sqlalchemy.orm import Session
 
 from src.api import models
+from src.api.access import access
 from src.config.database import get_db
 from src.config.settings import settings
 
@@ -17,21 +18,21 @@ START_TIME = time.monotonic()
 def get_prometheus_metrics(db: Session = Depends(get_db)):
     """Only publish observed values. Missing observations have no series."""
     env = "production" if settings.production else "local"
-    history = db.query(models.QueryHistory)
+    history = models.query_history(db)
     lines = [
         "mnemora_api_status 1",
         f'mnemora_service_info{{version="1.0.0",environment="{env}"}} 1',
         f"mnemora_uptime_seconds {int(time.monotonic() - START_TIME)}",
         f"mnemora_queries_total {history.count()}",
     ]
-    stat = db.query(models.SystemStat).first()
+    stat = None if access().workspace else db.query(models.SystemStat).first()
     if stat:
         lines.extend([
             f"mnemora_indexed_documents_total {stat.documents_indexed or 0}",
             f"mnemora_indexed_chunks_total {stat.chunks_stored or 0}",
         ])
-    query = models.QueryHistory
-    recent = (db.query(query.latency_ms).filter(query.latency_ms.isnot(None))
+    query = models.WorkspaceQuery if access().workspace else models.QueryHistory
+    recent = (history.with_entities(query.latency_ms).filter(query.latency_ms.isnot(None))
               .order_by(query.id.desc()).limit(1000))
     values = sorted(ms for (ms,) in recent if math.isfinite(ms) and ms >= 0)
     if values:

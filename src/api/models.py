@@ -33,6 +33,26 @@ class QueryHistory(Base):
     latency_ms = Column(Float)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
+class WorkspaceQuery(Base):
+    # Additive schema. The original unscoped history stays private to local development.
+    __tablename__ = "workspace_queries"
+
+    id = Column(Integer, primary_key=True)
+    workspace = Column(String(32), nullable=False, index=True)
+    query_text = Column(String, nullable=False)
+    strategy_type = Column(String)
+    latency_ms = Column(Float)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+def query_history(db):
+    from src.api.access import access
+    workspace = access().workspace
+    if workspace:
+        return db.query(WorkspaceQuery).filter_by(workspace=workspace)
+    return db.query(QueryHistory)
+
+
 class ActivityFeed(Base):
     __tablename__ = "activity_feed"
     

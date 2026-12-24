@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState, useEffect, useRef } from "react";
+import { questionRoute, readQuestion } from "@/lib/question";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, FileText, Layers, Clock, Activity, ShieldCheck, Sparkles, Workflow, Copy, Check, RotateCcw, AlertCircle } from "lucide-react";
 import { fetchOverviewStats, fetchRecentQueries, askMnemora } from "@/lib/api";
@@ -69,7 +70,7 @@ const DEMO_FALLBACK_ANSWER = {
 
 function AskPageContent() {
   const searchParams = useSearchParams();
-  const urlQuery = searchParams.get("q");
+  const urlQuery = readQuestion(searchParams.get("ref"));
 
   return <AskWorkspace key={urlQuery} urlQuery={urlQuery} />;
 }
@@ -129,7 +130,7 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
     const q = (queryText || query).trim();
     if (!q) return;
     if (q === urlQuery) return retry();
-    router.push(`/ask?q=${encodeURIComponent(q)}`);
+    router.push(questionRoute("/ask", q));
   };
 
   const loadDemoAnswer = () => {
@@ -184,7 +185,7 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
                 New Search
               </button>
               <button
-                onClick={() => router.push(`/retrieval?q=${encodeURIComponent(urlQuery)}`)}
+                onClick={() => router.push(questionRoute("/retrieval", urlQuery))}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono text-accent hover:text-accent/90 border border-accent/30 rounded bg-accent/5 hover:bg-accent/10 transition-colors"
               >
                 <span>Inspect Pipeline</span>
@@ -248,7 +249,7 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
               </div>
 
               <button
-                onClick={() => router.push(`/retrieval${query ? `?q=${encodeURIComponent(query)}` : ""}`)}
+                onClick={() => router.push(questionRoute("/retrieval", query))}
                 className="hidden sm:inline-flex items-center gap-1 px-2 py-1 text-xs font-mono text-muted-foreground hover:text-accent transition-colors"
                 title="View the multi-stage retrieval architecture"
               >
@@ -513,7 +514,7 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
                   </button>
 
                   <button
-                    onClick={() => router.push(`/retrieval?q=${encodeURIComponent(query || urlQuery || "")}`)}
+                    onClick={() => router.push(questionRoute("/retrieval", query || urlQuery || ""))}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-accent/10 border border-accent/30 text-xs font-mono text-accent hover:bg-accent/20 transition-colors"
                   >
                     <Layers className="h-3 w-3" />
@@ -603,7 +604,7 @@ function AskWorkspace({urlQuery}: {urlQuery: string | null}) {
                 <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground pt-1">
                   <span>Document: {selectedCitation.document || "Unknown"}</span>
                   <button
-                    onClick={() => router.push(`/knowledge?doc=${encodeURIComponent(selectedCitation.document || "")}`)}
+                    onClick={() => router.push("/knowledge")}
                     className="hover:text-accent transition-colors flex items-center gap-1"
                   >
                     <span>View in Knowledge Base</span>

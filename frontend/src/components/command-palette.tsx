@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
+import { questionRoute } from "@/lib/question";
 import { useRouter } from "next/navigation";
 import { Search, MessageSquare, Library, Layers, LineChart, Server, ExternalLink, ArrowRight, Sparkles, X } from "lucide-react";
 
@@ -17,7 +18,7 @@ const PAGES = [
   { name: "System Topology", description: "Engine diagnostics, service health, and runtime configuration", href: "/system", icon: Server, shortcut: "5" },
 ];
 
-const SAMPLE_QUERIES = [
+const SAMPLE_QUERIES: {text: string; target: "/ask" | "/retrieval"}[] = [
   { text: "How does authentication work for checkout?", target: "/ask" },
   { text: "What is the token expiration policy?", target: "/ask" },
   { text: "Explain payment processing architecture", target: "/ask" },
@@ -151,7 +152,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 {filteredQueries.map((q, idx) => (
                   <button
                     key={idx}
-                    onClick={() => navigateTo(`${q.target}?q=${encodeURIComponent(q.text)}`)}
+                    onClick={() => navigateTo(questionRoute(q.target, q.text))}
                     className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-left text-xs transition-colors hover:bg-raised group"
                   >
                     <div className="flex items-center gap-2.5 min-w-0 pr-2">

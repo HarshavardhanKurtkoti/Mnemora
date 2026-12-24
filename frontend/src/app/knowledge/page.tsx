@@ -2,11 +2,12 @@
 
 import { useState, useRef, useEffect, useMemo } from "react";
 import { FileUp, FileText, CheckCircle2, Layers, BookOpen, Database, Search, ArrowUpRight, X, HardDrive, ChevronDown, Code2 } from "lucide-react";
-import { uploadDocument, fetchOverviewStats } from "@/lib/api";
+import { useWorkspace } from "@/components/workspace-gate";
+import { uploadDocument, fetchDocuments, type IndexedFile } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 interface DocumentItem {
-  id: number;
+  id: string;
   name: string;
   chunks: number;
   tokens: string;
@@ -17,27 +18,49 @@ interface DocumentItem {
   description?: string;
 }
 
+function displayFile(file: IndexedFile): DocumentItem {
+  const extension = file.name.split(".").pop()?.toUpperCase();
+  return {
+    id: file.name, name: file.name, chunks: file.chunks, tokens: String(file.tokens),
+    type: extension === "PDF" || extension === "TXT" ? extension : "Markdown",
+    status: "Ready",
+    size: file.size_bytes === null ? "—" : (file.size_bytes / 1024).toFixed(1) + " KB",
+    updated: file.indexed_at ? new Date(file.indexed_at).toLocaleString() : "—",
+    description: "Indexed passages available for retrieval.",
+  };
+}
+
 export default function KnowledgePage() {
+  const editor = useWorkspace()?.role === "editor";
+  const [catalogError, setCatalogError] = useState("");
+  const [revision, setRevision] = useState(0);
   const [uploadState, setUploadState] = useState<"idle" | "uploading" | "success" | "error">("idle");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadError, setUploadError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [formatFilter, setFormatFilter] = useState<string>("ALL");
-  const [overviewStats, setOverviewStats] = useState({ documents_indexed: 0, chunks_stored: 0, tokens_total: 0 });
   const [selectedDoc, setSelectedDoc] = useState<DocumentItem | null>(null);
   const [documentsList, setDocumentsList] = useState<DocumentItem[]>([]);
   const [showRawJson, setShowRawJson] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    fetchOverviewStats()
-      .then((data) => {
-        if (data && data.documents_indexed) {
-          setOverviewStats(data);
-        }
-      })
-      .catch(() => {});
-  }, []);
+    const controller = new AbortController();
+    fetchDocuments(controller.signal).then(files => {
+      if (controller.signal.aborted) return;
+      setDocumentsList(files.map(displayFile));
+      setCatalogError("");
+    }).catch(() => {
+      if (!controller.signal.aborted) setCatalogError("Unable to refresh the document list.");
+    });
+    return () => controller.abort();
+  }, [revision]);
+
+  const overviewStats = useMemo(() => ({
+    documents_indexed: documentsList.length,
+    chunks_stored: documentsList.reduce((n, file) => n + file.chunks, 0),
+    tokens_total: documentsList.reduce((n, file) => n + Number(file.tokens), 0),
+  }), [documentsList]);
 
   const handleUploadFile = async (file: File) => {
     setSelectedFile(file);
@@ -45,32 +68,10 @@ export default function KnowledgePage() {
     setUploadError("");
 
     try {
-      const result = await uploadDocument(file);
+      await uploadDocument(file);
       setUploadState("success");
-
-      const ext = file.name.split(".").pop()?.toUpperCase() || "MD";
-      const docType: DocumentItem["type"] = ext === "PDF" ? "PDF" : ext === "TXT" ? "TXT" : "Markdown";
-
-      const newDoc: DocumentItem = {
-        id: Date.now(),
-        name: file.name,
-        chunks: result.chunks_processed,
-        tokens: String(result.tokens_processed),
-        type: docType,
-        status: "Ready",
-        size: `${(file.size / 1024).toFixed(1)} KB`,
-        updated: "Just now",
-        description: `Uploaded source document (${file.name}). Dual-indexed in Qdrant and BM25.`,
-      };
-
-      setDocumentsList((prev) => [newDoc, ...prev]);
-      setOverviewStats((prev) => ({
-        ...prev,
-        documents_indexed: prev.documents_indexed + 1,
-        chunks_stored: prev.chunks_stored + newDoc.chunks,
-        tokens_total: prev.tokens_total + result.tokens_processed
-      }));
-
+      setRevision(value => value + 1);
+      window.dispatchEvent(new Event("mnemora:indexed"));
       setTimeout(() => {
         setUploadState("idle");
         setSelectedFile(null);
@@ -116,11 +117,11 @@ export default function KnowledgePage() {
               Document <em className="font-serif italic text-accent font-normal">Workspace</em>
             </h1>
             <p className="text-xs text-muted-foreground leading-relaxed max-w-xl">
-              The list shows files uploaded in this session. Upload PDF, Markdown or TXT files up to 10 MiB.
+              {editor ? "Upload PDF, Markdown or TXT files up to 10 MiB." : "Read-only access to this workspace."}
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          {editor && <div className="flex items-center gap-3">
             <input
               type="file"
               ref={fileInputRef}
@@ -136,9 +137,10 @@ export default function KnowledgePage() {
               <FileUp className="h-3.5 w-3.5" />
               <span>Upload Document</span>
             </button>
-          </div>
+          </div>}
         </div>
 
+        {catalogError && <p role="alert">{catalogError} <button className="text-mint" onClick={() => setRevision(n => n + 1)}>Retry</button></p>}
         {/* 4 Metric Tiles */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="rounded-lg border border-border bg-surface p-4 space-y-1">
@@ -177,7 +179,7 @@ export default function KnowledgePage() {
               <span className="font-mono text-[10px] uppercase tracking-wider">Vector Index</span>
             </div>
             <div className="text-sm font-mono font-medium text-foreground tracking-tight">
-              Cosine / 384d
+              Cosine
             </div>
           </div>
         </div>

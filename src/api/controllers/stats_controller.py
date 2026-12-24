@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 import os
 import time
@@ -6,24 +6,27 @@ import time
 START_TIME = time.time()
 
 from src.config.database import get_db
-from src.api import models, schemas
+from src.api import models
+from src.api.access import access
+from src.api.controllers.rag_controller import get_bm25_store
 from src.api.utils.response import success_response
 
 router = APIRouter()
 
 @router.get("/stats/overview")
-def get_stats_overview(db: Session = Depends(get_db)):
-    stat = db.query(models.SystemStat).first()
-    if not stat:
-        return success_response({"documents_indexed": 0, "chunks_stored": 0, "tokens_total": 0})
-    return success_response({
-        "documents_indexed": stat.documents_indexed,
-        "chunks_stored": stat.chunks_stored,
-        "tokens_total": stat.tokens_total
-    })
+def get_stats_overview():
+    return success_response(get_bm25_store().overview())
+
+
+@router.get("/documents")
+def documents():
+    return success_response(get_bm25_store().catalog())
+
 
 @router.get("/stats/performance")
 def get_stats_performance(db: Session = Depends(get_db)):
+    if access().workspace:
+        return success_response([])
     metrics = db.query(models.PerformanceMetric).all()
     return success_response([
         {"id": m.id, "metric_name": m.strategy_name, "metric_value": m.recall_at_5, "recorded_at": m.created_at.isoformat()} 
@@ -31,8 +34,9 @@ def get_stats_performance(db: Session = Depends(get_db)):
     ])
 
 @router.get("/queries/recent")
-def get_recent_queries(db: Session = Depends(get_db), limit: int = 5):
-    queries = db.query(models.QueryHistory).order_by(models.QueryHistory.created_at.desc()).limit(limit).all()
+def get_recent_queries(db: Session = Depends(get_db), limit: int = Query(5, ge=1, le=50)):
+    model = models.WorkspaceQuery if access().workspace else models.QueryHistory
+    queries = models.query_history(db).order_by(model.id.desc()).limit(limit).all()
     return success_response([
         {
             "id": q.id, 
@@ -45,7 +49,9 @@ def get_recent_queries(db: Session = Depends(get_db), limit: int = 5):
     ])
 
 @router.get("/activity")
-def get_activity_feed(db: Session = Depends(get_db), limit: int = 10):
+def get_activity_feed(db: Session = Depends(get_db), limit: int = Query(10, ge=1, le=50)):
+    if access().workspace:
+        return success_response([])
     activities = db.query(models.ActivityFeed).order_by(models.ActivityFeed.created_at.desc()).limit(limit).all()
     return success_response([
         {
@@ -59,8 +65,12 @@ def get_activity_feed(db: Session = Depends(get_db), limit: int = 10):
 
 @router.get("/health/services")
 def get_health_services(db: Session = Depends(get_db)):
-    services = db.query(models.SystemHealth).all()
+    services = [] if access().workspace else db.query(models.SystemHealth).all()
     
+    if access().workspace:
+        from sqlalchemy import text
+        db.execute(text("SELECT 1"))
+        return success_response({"environment": "Workspace", "services": [{"service_name": "SQL", "status": "healthy"}]})
     # Calculate uptime
     uptime_seconds = int(time.time() - START_TIME)
     hours = uptime_seconds // 3600
@@ -100,8 +110,8 @@ def get_system_diagnostics(db: Session = Depends(get_db)):
     import sys
     import platform
 
-    services = db.query(models.SystemHealth).all()
-    stat = db.query(models.SystemStat).first()
+    services = [] if access().workspace else db.query(models.SystemHealth).all()
+    stats = get_bm25_store().overview()
     
     # Calculate uptime
     uptime_seconds = int(time.time() - START_TIME)
@@ -132,11 +142,7 @@ def get_system_diagnostics(db: Session = Depends(get_db)):
             "database_type": db_type,
             "pid": os.getpid()
         },
-        "stats": {
-            "documents_indexed": stat.documents_indexed if stat else 0,
-            "chunks_stored": stat.chunks_stored if stat else 0,
-            "tokens_total": stat.tokens_total if stat else 0
-        },
+        "stats": stats,
         "services": [
             {
                 "id": s.id,
@@ -153,7 +159,7 @@ def get_system_diagnostics(db: Session = Depends(get_db)):
             "embedding_model": settings.EMBEDDING_MODEL_NAME if settings.OPENAI_API_KEY else settings.LOCAL_EMBEDDING_MODEL,
             "cross_encoder_model": settings.CROSS_ENCODER_MODEL,
             "vector_db": "Qdrant Cloud" if settings.QDRANT_URL else "Qdrant (In-Memory)",
-            "collection_name": "rag_documents",
+            "collection_name": access().collection,
             "chunk_size": settings.CHUNK_SIZE,
             "chunk_overlap": settings.CHUNK_OVERLAP,
             "top_k_vector": settings.TOP_K_VECTOR,
